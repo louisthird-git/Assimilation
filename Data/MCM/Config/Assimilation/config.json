@@ -1,0 +1,6188 @@
+{
+	"modName": "Assimilation",
+	"displayName": "Assimilation",
+	"minMcmVersion": 6,
+	"pluginRequirements": ["Assimilation.esp"],
+	"content":[
+		{ "type":"spacer", "numLines":2 },
+		{
+			"text":"<p align='center'><b><font size='50'>Assimilation</font></b></p>",
+			"html":true,
+			"type":"text"
+		},
+		{
+			"textFromStringProperty": {
+				"form":"Assimilation.esp|01000F99",
+				"scriptName":"Assimilation:ASS_Main",
+				"propertyName":"VersionHeader"
+			},
+			"html":true,
+			"type":"text"
+		},
+		{ "type":"spacer", "numLines":2 },
+		{
+			"text":"<p align='center'><font size='30'>The player is assimilated to a faction</font></p><p align='center'><br/><br/><br/><br/><font size='14'>(NOTE: Certain aspects of this mod deal with adult themes and non-consensual sexual situations. By continuing to use this mod you are agreeing that you are not a minor at your location and you do not hold any liability on the mod developer. If you do not agree then you must immediately discontinue use and uninstall this mod.)</font></p>",
+			"html":true,
+			"type":"text"
+		}
+	],
+	"pages":[
+		{
+			"pageDisplayName":"General",
+			"content":[
+				{
+					"text":"<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html":true,
+					"type":"text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section contains general settings for the entire mod like enablement and notifications.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:General",
+					"text":"Enable Mod",
+					"help":"Toggles whether the features of the mod are enabled (stops hair growth and weather check timers)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Notifications",
+					"type":"section"
+				},
+				{
+					"id":"bNotifications:General",
+					"text":"Notifications",
+					"help":"Toggles whether notifications are shown after the player is affected",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bDetailedNotifications:General",
+					"text":"Detailed Notifications",
+					"help":"Toggles whether detailed notifications are shown when the mod is starting, updating, etc.",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bAreaNotifications:General",
+					"text":"Area Notifications",
+					"help":"Toggles whether notifications are shown after player physical areas are affected",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bWeatherNotifications:General",
+					"text":"Weather Notifications",
+					"help":"Toggles whether notifications are shown when the weather changes",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bRomanceNotifications:General",
+					"text":"Romance Notifications",
+					"help":"Toggles whether detailed notifications are shown for romance actions",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Combat Activation",
+					"type":"section"
+				},
+				{
+					"id":"bEnableCombat:General",
+					"text":"Enable Combat",
+					"help":"Toggles whether the player is assimilated and physically affected using the combat related settings in this section",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iHealthLimit:General",
+					"text": "Health Limit",
+					"help": "The player is assimilated and physically affected when their health falls below this percentage limit (0=ignore health)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHealthChance:General",
+					"text": "Health Chance",
+					"help": "The chance that the player is assimilated and physically affected when their health falls below the limit (0=no chance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHealthRestore:General",
+					"text": "Health Restore",
+					"help": "The player health percentage restored when assimilated and physically affected from combat (0=never restore)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iLimbRestore:General",
+					"text": "Limb Restore",
+					"help": "The player limb health percentage restored when assimilated and physically affected from combat (0=never restore)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Romance Activation",
+					"type":"section"
+				},
+				{
+					"id":"bEnableSex:General",
+					"text":"Enable Romance",
+					"help":"Toggles whether the player is assimilated and physically affected after romance",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bRapeOnly:General",
+					"text":"Only Non-consensual",
+					"help":"Toggles whether the player is assimilated and physically affected only after non-consensual acts",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bBlockHugging:General",
+					"text":"Ignore Hugging",
+					"help":"Toggles whether the player is not assimilated and not physically affected after hugging",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bBlockKissing:General",
+					"text":"Ignore Kissing",
+					"help":"Toggles whether the player is not assimilated and not physically affected after kissing",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Pacification",
+					"type":"section"
+				},
+				{
+					"id":"bPacificationIdle:General",
+					"text":"Enable Idle",
+					"help":"Toggles whether the player is changed to an idle (i.e. hands up) during pacification",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iPacification:General",
+					"text": "Duration",
+					"help": "After being affected, the duration in seconds enemies remain pacified before reverting to their previous behavior",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 600,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Experience",
+					"type": "section"
+				},
+				{
+					"id":"bEnableXp:General",
+					"text":"Enable XP",
+					"help":"Toggles whether experience points are awarded after actions",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iSupportXp:General",
+					"text": "Support XP",
+					"help": "Experience points awarded when the player supports others (clap, pray, salute, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCombatXp:General",
+					"text": "Combat XP",
+					"help": "Experience points awarded when the player is affected after combat",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHugXp:General",
+					"text": "Hugging XP",
+					"help": "Experience points awarded after hugging",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iKissXp:General",
+					"text": "Kissing XP",
+					"help": "Experience points awarded after kissing",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRapeXp:General",
+					"text": "Non-consensual XP",
+					"help": "Experience points awarded after non-consensual acts",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexXp:General",
+					"text": "Romance XP",
+					"help": "Experience points awarded after consensual romance",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpXp:General",
+					"text": "Helping XP",
+					"help": "Experience points awarded after helping with a side-quest",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "General Settings",
+					"type": "section"
+				},
+				{
+					"id":"bNoiseSwingBash:General",
+					"text":"Swinging/Bashing Makes Noise",
+					"help":"Toggles whether a melee swing, bash, or power attack makes noise (sends a detection event)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bNoiseJump:General",
+					"text":"Jumping Makes Noise",
+					"help":"Toggles whether each jump makes noise (sends a detection event)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bNoiseSwim:General",
+					"text":"Swimming Makes Noise",
+					"help":"Toggles whether starting to swim makes noise (sends a detection event)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Physical Areas",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the settings and chances that physical areas will be affected.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Areas",
+					"text":"Enable Physical Areas",
+					"help":"Toggles whether the player physical areas being affected is enabled",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Physical Area Chances",
+					"type": "section"
+				},
+				{
+					"id":"bSameAlwaysAffected:Areas",
+					"text":"Always Affected by Same Faction",
+					"help":"Toggles whether an assimilated player has physical areas always affected by members of the same faction (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iAffected:Areas",
+					"text": "Physical Areas Affected",
+					"type": "stepper",
+					"help": "Toggles if player areas are affected never, always, or uses one of the faction chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iOther:Areas",
+					"text": "0 - Other Faction Chance",
+					"help": "The chance that some other faction other than those below will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRaider:Areas",
+					"text": "1 - Raider Chance",
+					"help": "The chance that Raiders will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGunner:Areas",
+					"text": "2 - Gunner Chance",
+					"help": "The chance that Gunners will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iChildrenOfAtom:Areas",
+					"text": "3 - Children of Atom Chance",
+					"help": "The chance that Children of Atom members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTriggermen:Areas",
+					"text": "4 - Triggermen Chance",
+					"help": "The chance that Triggermen members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iForged:Areas",
+					"text": "5 - Forged Chance",
+					"help": "The chance that Forged members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRailroad:Areas",
+					"text": "6 - Railroad Chance",
+					"help": "The chance that Railroad members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBrotherhoodOfSteel:Areas",
+					"text": "7 - Brotherhood of Steel Chance",
+					"help": "The chance that Brotherhood of Steel members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iInstitute:Areas",
+					"text": "8 - Institute Chance",
+					"help": "The chance that Institute members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMinutemen:Areas",
+					"text": "9 - Minutemen Chance",
+					"help": "The chance that Minutemen members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHuman:Areas",
+					"text": "10 - Other Human Chance",
+					"help": "The chance that other humans will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGhoul:Areas",
+					"text": "11 - Ghoul Chance",
+					"help": "The chance that Ghouls (non-feral) will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iFeralGhoul:Areas",
+					"text": "12 - Feral Ghoul Chance",
+					"help": "The chance that Feral Ghouls will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMutant:Areas",
+					"text": "13 - Super Mutant Chance",
+					"help": "The chance that Super Mutants (including Behemoths) will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSynth:Areas",
+					"text": "14 - Synth Chance",
+					"help": "The chance that Synths will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRobot:Areas",
+					"text": "15 - Robot Chance",
+					"help": "The chance that robots will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAnimal:Areas",
+					"text": "16 - Animal Chance",
+					"help": "The chance that land animals (dogs, Yao Guai, wolves, etc.) will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAlien:Areas",
+					"text": "17 - Alien Chance",
+					"help": "The chance that Aliens will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBug:Areas",
+					"text": "18 - Bug Chance",
+					"help": "The chance that bugs (ants, radroaches, stingwings, etc.) will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSea:Areas",
+					"text": "19 - Sea Creature Chance",
+					"help": "The chance that sea creatures (hermit crabs, mirelurks, etc.) will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRustDevil:Areas",
+					"text": "20 - Rust Devil Chance",
+					"help": "The chance that Rust Devil members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTrapper:Areas",
+					"text": "21 - Trapper Chance",
+					"help": "The chance that Trapper members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iOperator:Areas",
+					"text": "22 - Operator Chance",
+					"help": "The chance that Operator members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPack:Areas",
+					"text": "23 - Pack Chance",
+					"help": "The chance that Pack members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iDisciple:Areas",
+					"text": "24 - Disciple Chance",
+					"help": "The chance that Disciple members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHubologist:Areas",
+					"text": "25 - Hubologist Chance",
+					"help": "The chance that Hubologist members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAtomCat:Areas",
+					"text": "26 - Atom Cat Chance",
+					"help": "The chance that Atom Cat members will affect the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Physical Area Settings",
+					"type": "section"
+				},
+				{
+					"id":"bRapeOnly:Areas",
+					"text":"Only Non-consensual",
+					"help":"Toggles whether assimilated player physical areas are affected only after non-consensual acts (overrides General setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bBlockHugging:Areas",
+					"text":"Ignore Hugging",
+					"help":"Toggles whether assimilated player physical areas are not affected after hugging (overrides General setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bBlockKissing:Areas",
+					"text":"Ignore Kissing",
+					"help":"Toggles whether assimilated player physical areas are not affected kissing (overrides General setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iCombat:Areas",
+					"text": "Combat Chance",
+					"help": "The chance that the player physical areas will be affected after combat",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelp:Areas",
+					"text": "Helping Chance",
+					"help": "The chance that the player physical areas will be affected after helping",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSex:Areas",
+					"text": "Romance Chance",
+					"help": "The chance that the player physical areas will be affected after romance",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iFactionAffected:Areas",
+					"text": "Faction Affected",
+					"type": "stepper",
+					"help": "Toggles if player areas are changed according to the affecting or assimilated faction",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Affecting", "Assimilated"]
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Hair",
+					"type": "section"
+				},
+				{
+					"id":"iHair:Areas",
+					"text": "Hair Chance",
+					"help": "The chance that the player hair will be affected (0=no chance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBeard:Areas",
+					"text": "Beard Chance",
+					"help": "The chance that the male player beard will be affected (0=no chance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPubicHair:Areas",
+					"text": "Pubic Hair Chance",
+					"help": "The chance that the female player pubic hair will be affected (0=no chance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"fHairLockedHours:Areas",
+					"text":"Hair Locked Time",
+					"help":"The number of game hours the player hair, beard, or pubic hair style is locked into a faction style when <u><b>not</b></u> assimilated",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"bRandomHair:Areas",
+					"text":"Random Hair",
+					"help":"Toggles whether a random hair, beard, or pubic hair style is always chosen instead of shorter or longer styles",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bKeepUnknownHair:Areas",
+					"text":"Keep Unknown Hair",
+					"help":"Toggles whether an unknown hair, beard, or pubic hair style will be kept instead of choosing a random style",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"bEnableHairGrowth:Areas",
+					"text":"Enable Hair Growth",
+					"help":"Toggles whether the player hair will grow longer",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"fHairGrowthHours:Areas",
+					"text":"Hair Growth Time",
+					"help":"The number of game hours before the player hair will grow longer (0=no growth)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fFacialHairGrowthHours:Areas",
+					"text":"Beard Growth Time",
+					"help":"The number of game hours before the male player beard will grow longer (0=no growth)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fPubicHairGrowthHours:Areas",
+					"text":"Pubic Hair Growth Time",
+					"help":"The number of game hours before the female player pubic hair will grow longer (0=no growth)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"bEnableLongHair:Areas",
+					"text":"Enable Long Hair",
+					"help":"Toggles whether the player will be affected for long hair",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iLongHair:Areas",
+					"text": "Long Hair",
+					"help": "Percentage of maximum hair length where it is distracting affecting Perception",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iLongBeard:Areas",
+					"text": "Long Beard",
+					"help": "Percentage of maximum beard length where it is unattractive affecting Charisma",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iLongPubicHair:Areas",
+					"text": "Long Pubic Hair",
+					"help": "Percentage of maximum pubic hair length where it is uncomfortable affecting Agility",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"bEnableHairLoss:Areas",
+					"text":"Enable Hair Loss",
+					"help":"Toggles whether the player hair will fall out from too much radiation",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bRadsIngestedCount:Areas",
+					"text":"Ingested Radiation Counts",
+					"help":"Toggles whether ingested radiation from food counts as radiation",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iRadsHairLoss:Areas",
+					"text":"Radiation Hair Loss",
+					"help":"The amount of radiation that must accumulate for hair to fall out (0=no hair loss)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"fRadsRecoveryHours:Areas",
+					"text":"Radiation Recovery Time",
+					"help":"The delay in game hours before hair is allowed to grow back after radiation stops (0=no delay)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 240,
+						"step": 1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"iRadsFraction:Areas",
+					"text":"Radiation Fraction",
+					"help":"The fraction of player radiation that adds to hair regrowth time in minutes (for 60 rads: 0=none, 1=60min, 2=30min, 3=20min, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"iScissorsBreak:Areas",
+					"text": "Scissors Break Chance",
+					"help": "The chance that scissors will break when trimming",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Apparel",
+					"type": "section"
+				},
+				{
+					"id":"iApparel:Areas",
+					"text": "Apparel Chance",
+					"help": "The chance that the player will be equipped new apparel",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iApparelLock:Areas",
+					"text": "Apparel Lock Time",
+					"help": "The time in seconds that the player is locked to the equipped new apparel",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 300,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Gear Settings",
+					"type": "section"
+				},
+				{
+					"id":"bEnableGearSwap:Areas",
+					"text":"Enable Gear Swap",
+					"help":"Toggles whether player gear will be swapped for combat or bad weather",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bUnEquipRegular:Areas",
+					"text":"Un-equip Regular Gear",
+					"help":"Toggles whether regular gear is un-equipped when combat or bad weather starts",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bReEquipRegular:Areas",
+					"text":"Re-equip Regular Gear",
+					"help":"Toggles whether regular gear is re-equipped when combat or bad weather ends",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iWeatherCheckInterval:Areas",
+					"text": "Weather Check Interval",
+					"help": "The time in seconds for how often the weather is checked for equipping bad weather gear when enabled",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 60,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Face",
+					"type": "section"
+				},
+				{
+					"id":"iFace:Areas",
+					"text": "Face Chance",
+					"help": "The chance that the player face will be affected",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iFaceStimpakHeals:Areas",
+					"text": "Face Stimpak Healing",
+					"help": "The amount of face damage removed for Stimpaks (0=no healing)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iFaceSleepHeals:Areas",
+					"text": "Face Sleep Healing",
+					"help": "The amount of face damage removed for sleeping (0=no healing)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Skin",
+					"type": "section"
+				},
+				{
+					"id":"iSkin:Areas",
+					"text": "Skin Chance",
+					"help": "The chance that the player skin will be affected",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bSkinUseTattooAfterRape:Areas",
+					"text":"Skin Uses Tattoo After Rape",
+					"help":"Toggles whether skin Overlays are instead applied by the 'Tattoo After Rape' mod (if installed)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iSkinStimpakHeals:Areas",
+					"text": "Skin Stimpak Healing",
+					"help": "The amount of skin damage removed for Stimpaks (0=no healing)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSkinSleepHeals:Areas",
+					"text": "Skin Sleep Healing",
+					"help": "The amount of skin damage removed for sleeping (0=no healing)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Body",
+					"type": "section"
+				},
+				{
+					"id":"iBodyReplacer:Areas",
+					"text": "Body Replacer",
+					"type": "stepper",
+					"help": "Selects what body replacer is being used",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["CBBE", "Fusion Girl", "Body Talk", "None"]
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"iBody:Areas",
+					"text": "Body Chance",
+					"help": "The chance that the player body will be affected",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"iFEVChance:Areas",
+					"text": "FEV Transfer Chance",
+					"help": "The chance that some FEV will be transferred from a Super-Mutant partner to the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iFEVDuration:Areas",
+					"text": "FEV Duration",
+					"help": "The time in minutes that FEV enhances the player abilities (0=disabled)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 60,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bFEVBodyMuscular:Areas",
+					"text":"FEV Body Muscular",
+					"help":"Toggles whether the player body is made 100% muscular during FEV",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iFEVBodyPercent:Areas",
+					"text": "FEV Body Percent",
+					"help": "The percentage applied to the following sliders during FEV (100=disabled)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 100,
+						"max": 200,
+						"step": 10,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+                    "id": "sFEVBodySlideNames:Areas",
+                    "text": "FEV Body Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "sFEVBodySlideNamesCBBE:Areas",
+                    "text": "FEV CBBE Defaults",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "sFEVBodySlideNamesFusionGirl:Areas",
+                    "text": "FEV Fusion Girl Defaults",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+					"id":"fFEVBodyScale:Areas",
+					"text": "FEV Body Scale",
+					"help": "The scale applied to the player during FEV (1.0=disabled)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1.0,
+						"max": 1.5,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"bEnableBodyThinner:Areas",
+					"text":"Enable Body Thinner",
+					"help":"Toggles whether the player body will become thinner over time (metabolism)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"fBodyThinnerHours:Areas",
+					"text":"Body Thinner Time",
+					"help":"The number of game hours before the player body will become thinner (0=no change)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyThinnerAmount:Areas",
+					"text": "Body Thinner Amount",
+					"help": "The percent amount the player body will become thinner each time (0=no change)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"id":"bBodyAffectedByActions:Areas",
+					"text":"Body Affected After Actions",
+					"help":"Toggles whether the player body is affected after game actions",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bBodyWalkingStandingStill:Areas",
+					"text":"Affected by Walking and Standing Still",
+					"help":"Toggles whether the player heals, fatigues less, and reloads faster when walking and standing still",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iBodyRadsAffected:Areas",
+					"text": "Body Radiation Area Affected",
+					"type": "stepper",
+					"help": "Selects how the player body is affected after radiation",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Nothing", "Thinner", "Muscular", "Larger"]
+					}
+				},
+				{
+					"id":"bBodyRadsGhoulish:Areas",
+					"text":"Body Radiation Area Affected When Ghoulish",
+					"help":"Toggles whether the player body is affected after radiation if the player has the Ghoulish Perk",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"fBodyRads:Areas",
+					"text": "Body Radiation Amount",
+					"help": "The percent amount the body is affected after radiation",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyCombat:Areas",
+					"text": "Body Thinner Combat",
+					"help": "The percent amount the body is made thinner when combat starts due to an elevated heart rate",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodySwingBash:Areas",
+					"text": "Body Muscular Swinging/Bashing",
+					"help": "The percent amount the body is made muscular for swing and bash attacks",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyJump:Areas",
+					"text": "Body Muscular Jumping",
+					"help": "The percent amount the body is made muscular for each jump",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodySprint:Areas",
+					"text": "Body Thinner Sprinting",
+					"help": "The percent amount the body is made thinner when the player starts sprinting",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodySwim:Areas",
+					"text": "Body Thinner Swimming",
+					"help": "The percent amount the body is made thinner when the player starts swimming",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodySmoke:Areas",
+					"text": "Body Thinner Smoking",
+					"help": "The percent amount the body is made thinner when the player starts smoking (if Smokeable Cigars mod installed)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyThin:Areas",
+					"text": "Body Thinner Cardio",
+					"help": "The percent amount the body is made thinner when doing intense cardio (romance, dancing, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyMuscular:Areas",
+					"text": "Body Muscular Exercise",
+					"help": "The percent amount the body is made muscular when exercising muscles (romance, push-ups, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyLarge:Areas",
+					"text": "Body Larger Relaxing",
+					"help": "The percent amount the body is made larger from relaxing (sitting, reading, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyLargeFood:Areas",
+					"text": "Body Larger Food",
+					"help": "The percent amount the body is made larger from eating food",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyLargeDrink:Areas",
+					"text": "Body Larger Drink",
+					"help": "The percent amount the body is made larger from drinking (water, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyLargeAlcohol:Areas",
+					"text": "Body Larger Alcohol",
+					"help": "The percent amount the body is made larger from drinking alcohol (beer, wine, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyLargeCola:Areas",
+					"text": "Body Larger Cola",
+					"help": "The percent amount the body is made larger from drinking cola (NukaCola, Vim, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fBodyLargeCannibal:Areas",
+					"text": "Body Larger Cannibal",
+					"help": "The percent amount the body is made larger when feasting on human flesh (Cannibal Perk)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 5.0,
+						"step": 0.01,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{ "type":"spacer" },
+				{
+                    "id": "iBodyGroups:Areas",
+                    "text": "Number of body groups",
+                    "help": "This constant value must match the number of \"Body Group\" sections below",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingInt",
+                        "min": 10,
+                        "max": 10,
+                        "step": 1
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 1",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance1:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex1:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames1:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames1:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin1:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax1:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit1:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -2000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit1:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 2000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 2",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance2:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex2:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames2:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames2:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin2:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax2:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit2:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit2:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 3",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance3:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex3:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames3:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames3:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin3:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax3:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit3:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit3:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 4",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance4:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex4:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames4:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames4:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin4:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax4:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit4:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit4:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 5",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance5:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex5:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames5:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames5:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin5:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax5:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit5:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit5:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 6",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance6:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex6:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames6:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames6:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin6:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax6:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit6:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit6:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 7",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance7:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex7:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames7:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames7:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin7:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax7:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit7:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit7:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 8",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance8:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex8:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames8:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames8:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin8:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax8:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit8:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit8:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 9",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance9:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex9:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames9:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames9:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin9:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax9:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit9:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit9:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                },
+				{ "type":"spacer" },
+				{
+					"text": "Body Group 10",
+					"type": "section"
+				},
+				{
+					"id":"iBodyChance10:Areas",
+					"text": "Chance",
+					"help": "The chance that the player will be affected by the sliders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBodySex10:Areas",
+					"text": "Sex",
+					"help": "The sliders are only applicable for a player of this sex",
+					"type": "stepper",
+					"valueOptions": {
+						"options": ["Male", "Female", "Both"],
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"sBodyFactionNames10:Areas",
+					"text": "Factions",
+					"help": "Enter the applicable faction numbers separated by \",\" (e.g. 1,2). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+				},
+				{
+                    "id": "sBodySlideNames10:Areas",
+                    "text": "Slider Names",
+                    "help": "Enter the body slider names separated by \",\" (e.g. Breasts,Butt). Make sure there is no leading or trailing space.",
+                    "type": "textinput",
+                    "valueOptions": {
+                        "sourceType": "ModSettingString"
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMin10:Areas",
+                    "text": "Minimum Change",
+                    "help": "The minimum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideChangeMax10:Areas",
+                    "text": "Maximum Change",
+                    "help": "The maximum percent that the sliders will be affected",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -100.0,
+                        "max": 100.0,
+                        "step": 1.0
+                    }
+                },
+				{
+                    "id": "fBodySlideLowerLimit10:Areas",
+                    "text": "Lower Limit",
+                    "help": "The slider percentage will not go below this lower limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": -5000.0,
+                        "max": 0.0,
+                        "step": 10.0
+                    }
+                },
+				{
+                    "id": "fBodySlideUpperLimit10:Areas",
+                    "text": "Upper Limit",
+                    "help": "The slider percentage will not go above this upper limit",
+                    "type": "slider",
+                    "valueOptions": {
+                        "sourceType": "ModSettingFloat",
+                        "min": 0.0,
+                        "max": 5000.0,
+                        "step": 10.0
+                    }
+                }
+			]
+		},
+		{
+			"pageDisplayName":"Assimilation",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures settings and chances that the player will be assimilated.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Assimilation",
+					"text":"Enable Assimilation",
+					"help":"Toggles whether the player being assimilated to a faction is enabled",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Assimilation Chances",
+					"type": "section"
+				},
+				{
+					"id":"bSameAlwaysAffected:Assimilation",
+					"text":"Always Affected by Same Faction",
+					"help":"Toggles whether an assimilated player is always affected by members of the same faction (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iAffected:Assimilation",
+					"text": "Assimilation Occurs",
+					"type": "stepper",
+					"help": "Toggles if player is assimilated never, always, or uses one of the faction chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iRaiderChance:Assimilation",
+					"text": "Raider Chance",
+					"help": "The chance that the player will be assimilated into the Raider faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGunnerChance:Assimilation",
+					"text": "Gunner Chance",
+					"help": "The chance that the player will be assimilated into the Gunner faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iChildrenOfAtomChance:Assimilation",
+					"text": "Children of Atom Chance",
+					"help": "The chance that the player will be assimilated into the Children of Atom faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTriggermenChance:Assimilation",
+					"text": "Triggermen Chance",
+					"help": "The chance that the player will be assimilated into the Triggermen faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iForgedChance:Assimilation",
+					"text": "Forged Chance",
+					"help": "The chance that the player will be assimilated into the Forged faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRailroadChance:Assimilation",
+					"text": "Railroad Chance",
+					"help": "The chance that the player will be assimilated into the Railroad faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBrotherhoodOfSteelChance:Assimilation",
+					"text": "Brotherhood of Steel Chance",
+					"help": "The chance that the player will be assimilated into the Brotherhood of Steel faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iInstituteChance:Assimilation",
+					"text": "Institute Chance",
+					"help": "The chance that the player will be assimilated into the Institute faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMinutemenChance:Assimilation",
+					"text": "Minutemen Chance",
+					"help": "The chance that the player will be assimilated into the Minutemen faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMutantChance:Assimilation",
+					"text": "Super Mutant Chance",
+					"help": "The chance that the player will be assimilated into the Super Mutant faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRustDevilChance:Assimilation",
+					"text": "Rust Devil Chance",
+					"help": "The chance that the player will be assimilated into the Rust Devil faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTrapperChance:Assimilation",
+					"text": "Trapper Chance",
+					"help": "The chance that the player will be assimilated into the Trapper faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iOperatorChance:Assimilation",
+					"text": "Operator Chance",
+					"help": "The chance that the player will be assimilated into the Operator faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPackChance:Assimilation",
+					"text": "Pack Chance",
+					"help": "The chance that the player will be assimilated into the Pack faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iDiscipleChance:Assimilation",
+					"text": "Disciple Chance",
+					"help": "The chance that the player will be assimilated into the Disciple faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHubologistChance:Assimilation",
+					"text": "Hubologist Chance",
+					"help": "The chance that the player will be assimilated into the Hubologist faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAtomCatChance:Assimilation",
+					"text": "Atom Cat Chance",
+					"help": "The chance that the player will be assimilated into the Atom Cat faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Assimilation Settings",
+					"type": "section"
+				},
+				{
+					"id":"iDifficulty:Assimilation",
+					"text": "Assimilation Difficulty",
+					"type": "stepper",
+					"help": "Sets the difficulty of how factions dislike the player (hard makes workshop NPCs enemies)",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Normal", "Hard"]
+					}
+				},
+				{
+					"id":"bRapeOnly:Assimilation",
+					"text":"Only Non-consensual",
+					"help":"Toggles whether an assimilated player is further assimilated (payback/gifts/companions) only after non-consensual acts (overrides General setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bBlockHugging:Assimilation",
+					"text":"Ignore Hugging",
+					"help":"Toggles whether an assimilated player is not further assimilated (payback/gifts/companions) after hugging (overrides General setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bBlockKissing:Assimilation",
+					"text":"Ignore Kissing",
+					"help":"Toggles whether an assimilated player is not further assimilated (payback/gifts/companions) after kissing (overrides General setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iPacification:Assimilation",
+					"text": "Leaving Passification",
+					"help": "When leaving faction, the number of seconds given to exit the area before faction members revert to their previous relations and may turn hostile",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 600,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iKickOutChance:Assimilation",
+					"text":"Kick Out Chance",
+					"help":"The chance that an assimilated player will be kicked out of their current faction when assimilation with a different faction occurs (0=no chance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAssimilationReminder:Assimilation",
+					"text": "Assimilated Reminder",
+					"help": "How many game hours will pass before being reminded that you are still assimilated (0=no reminder)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 24,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iUnassimilatedReminder:Assimilation",
+					"text": "Unassimilated Reminder",
+					"help": "How many seconds will pass before being reminded that you are no longer assimilated (0=no reminder)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 300,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iUnassimilatedReminderCount:Assimilation",
+					"text": "Unassimilated Reminder Count",
+					"help": "How many times will you be reminded that you are no longer assimilated (0=no reminder)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 30,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bRelocateAlways:Assimilation",
+					"text":"Relocate Always",
+					"help":"Toggles if the player is always relocated to a faction-friendly location even when unnecessary (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iRelocateChance:Assimilation",
+					"text":"Relocate Player Chance",
+					"help":"The chance that the player is relocated to a faction-friendly location when necessary (more enemies than friends, 0=no chance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRelocateDelay:Assimilation",
+					"text":"Relocate Delay",
+					"help":"The delay in seconds waited for scenes to finish in the current location before relocating (0=no delay)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 30,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bFactionPerk:Assimilation",
+					"text":"Faction Perk",
+					"help":"Toggles if the player gets a faction specific perk",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bClearedWorkshopLocationReset:Assimilation",
+					"text":"Allow Cleared Workshop Location Reset",
+					"help":"Toggles if cleared workshop locations are allowed to reset which may happen when assimilated (i.e. Hangman's Alley)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Payback Settings",
+					"type": "section"
+				},
+				{
+					"id":"bPaybackMessage:Assimilation",
+					"text":"Payback Message",
+					"help":"Toggles if payback update messages are shown",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iPaybackCombat:Assimilation",
+					"text":"Combat Payback Chance",
+					"help":"The chance that when the player is affected from combat it counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackRape:Assimilation",
+					"text":"Non-consensual Payback Chance",
+					"help":"The chance that a non-consensual act counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackProstitution:Assimilation",
+					"text":"Prostitution Payback Chance",
+					"help":"The chance that prostitution counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackHug:Assimilation",
+					"text":"Hugging Payback Chance",
+					"help":"The chance that hugging counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackKiss:Assimilation",
+					"text":"Kissing Payback Chance",
+					"help":"The chance that kissing counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackSex:Assimilation",
+					"text":"Romance Payback Chance",
+					"help":"The chance that consensual romance counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackHelp:Assimilation",
+					"text":"Helping Payback Chance",
+					"help":"The chance that helping faction members with side-quests counts as payback",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackMin:Assimilation",
+					"text": "Payback Minimum",
+					"help": "The minimum number of times the player must please a faction member to be released",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPaybackMax:Assimilation",
+					"text": "Payback Maximum",
+					"help": "The maximum number of times the player must please a faction member to be released",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Companion Settings",
+					"type": "section"
+				},
+				{
+					"id":"bDismissCompanions:Assimilation",
+					"text":"Dismiss Companions",
+					"help":"Toggles if player companions are dismissed on initial assimilation (not Dogmeat)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bDismissDogmeat:Assimilation",
+					"text":"Dismiss Dogmeat",
+					"help":"Toggles if Dogmeat is dismissed on initial assimilation (not other companions)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"iCompanionCombat:Assimilation",
+					"text":"Combat Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after combat",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCompanionRape:Assimilation",
+					"text":"Non-consensual Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after non-consensual acts",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCompanionProstitition:Assimilation",
+					"text":"Prostitution Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after prostitution",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCompanionHug:Assimilation",
+					"text":"Hugging Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after hugging",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCompanionKiss:Assimilation",
+					"text":"Kissing Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after kissing",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCompanionSex:Assimilation",
+					"text":"Romance Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after consensual romance",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCompanionHelp:Assimilation",
+					"text":"Helping Companion Chance",
+					"help":"The chance that an assimilated player is offered a companion after helping faction members with side-quests",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Reputation Settings",
+					"type": "section"
+				},
+				{
+					"id":"fRepSearchRefreshTime:Assimilation",
+					"text": "NPC Search Refresh Time",
+					"help": "The refresh time in seconds for finding enemies, allies, and friends (0=search disabled)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 60,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepSearchRadius:Assimilation",
+					"text": "NPC Search Radius",
+					"help": "The search radius for finding enemies, allies, and friends (higher values reduce game performance)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 5000,
+						"step": 100,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"iRepMax:Assimilation",
+					"text": "Maximum Reputation",
+					"help": "The maximum faction reputation",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bRepMaxPayback:Assimilation",
+					"text":"Maximum Reputation Payback",
+					"help":"Toggles if reaching the maximum faction reputation counts as payback",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bRepHelpFinish:Assimilation",
+					"text":"Must Finish Help for Maximum Reputation Payback",
+					"help":"Toggles if all help quests must be finished before maximum faction reputation counts as payback",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"fRepGainKillEnemy:Assimilation",
+					"text": "Enemy Kill Gain",
+					"help": "The reputation gained when an enemy of the faction is killed",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepGainPlayerKillEnemy:Assimilation",
+					"text": "Enemy Player Kill Gain",
+					"help": "The reputation gained when an <u>assimilated player kills</u> an enemy of the faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossKillAllyFriend:Assimilation",
+					"text": "Ally/Friend Kill Loss",
+					"help": "The reputation lost when an ally or friend of the faction is killed",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossPlayerKillAllyFriend:Assimilation",
+					"text": "Ally/Friend Player Kill Loss",
+					"help": "The reputation lost when an <u>assimilated player kills</u> an ally or friend of the faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepGainFactionSex:Assimilation",
+					"text": "Faction Romance Gain",
+					"help": "The reputation gained when an assimilated player romances a faction member",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossNonFactionSex:Assimilation",
+					"text": "Non-Faction Romance Loss",
+					"help": "The reputation lost when an assimilated player romances a non-faction member",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepGainPaidUp:Assimilation",
+					"text": "Faction Release Gain",
+					"help": "The reputation gained when an assimilated player is released from the faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossKickOut:Assimilation",
+					"text": "Faction Kick Out Loss",
+					"help": "The reputation lost when an assimilated player is kicked out of the faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossRewind:Assimilation",
+					"text": "Rewind Loss",
+					"help": "The reputation lost when a player assimilation rewinds and starts over (i.e. payback=0)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepGainHelpSuccess:Assimilation",
+					"text": "Help Success Gain",
+					"help": "The reputation gained when an assimilated player helps a faction member (i.e. Help Quest Succeeds)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossHelpFailure:Assimilation",
+					"text": "Help Failure Loss",
+					"help": "The reputation lost when an assimilated player fails to help a faction member (i.e. Help Quest Fails)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},				
+				{
+					"id":"fRepGainSupport:Assimilation",
+					"text": "Support Gain",
+					"help": "The reputation gained when an assimilated player supports faction members (chat, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fRepLossSupport:Assimilation",
+					"text": "Support Loss",
+					"help": "The reputation lost when an assimilated player does not support faction members (not helping, lying, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Theft",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures settings and chances that the player gear can be stolen.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bTheftEnable:Theft",
+					"text":"Enable Theft",
+					"help":"Toggles whether the player gear being stolen is enabled",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Theft Chances",
+					"type":"section"
+				},
+				{
+					"id":"iTheftAffected:Theft",
+					"text": "Theft Occurs",
+					"type": "stepper",
+					"help": "Toggles if player gear is stolen on assimilation never, always, or uses one of the chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iTheftRepeatAffected:Theft",
+					"text": "Repeat Theft Occurs",
+					"type": "stepper",
+					"help": "Toggles if the assimilated player gear is stolen by non-faction members never, always, or uses one of the chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iTheftRaiderChance:Theft",
+					"text": "Raider Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Raiders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftGunnerChance:Theft",
+					"text": "Gunner Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Gunners",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftChildrenOfAtomChance:Theft",
+					"text": "Children of Atom Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Children of Atom",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftTriggermenChance:Theft",
+					"text": "Triggermen Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Triggermen",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftForgedChance:Theft",
+					"text": "Forged Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Forged",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftRailroadChance:Theft",
+					"text": "Railroad Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with The Railroad",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftBrotherhoodOfSteelChance:Theft",
+					"text": "Brotherhood of Steel Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Brotherhood of Steel",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftInstituteChance:Theft",
+					"text": "Institute Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Institute",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftMinutemenChance:Theft",
+					"text": "Minutemen Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Minutemen",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftMutantChance:Theft",
+					"text": "Super Mutant Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Super Mutants",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftRustDevilChance:Theft",
+					"text": "Rust Devil Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Rust Devils",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftTrapperChance:Theft",
+					"text": "Trapper Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Trappers",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftOperatorChance:Theft",
+					"text": "Operator Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Operators",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftPackChance:Theft",
+					"text": "Pack Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Pack",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftDiscipleChance:Theft",
+					"text": "Disciple Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Disciples",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftHubologistChance:Theft",
+					"text": "Hubologist Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Hubologists",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftAtomCatChance:Theft",
+					"text": "Atom Cat Theft Chance",
+					"help": "The chance that the player gear is stolen on assimilation with the Atom Cats",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Caps Theft Settings - <b>PERMANENTLY!!!</b>",
+					"type":"section"
+				},
+				{
+					"id":"bTheftCaps:Theft",
+					"text":"Caps Theft",
+					"help":"Toggles whether player Caps are taken on assimilation <b>PERMANENTLY!!!</b> as indicated below",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},				
+				{
+					"id":"iTheftCapsPercentAssimilation:Theft",
+					"text": "Caps Theft Assimilation Percentage",
+					"help": "The percentage of Caps taken on assimilation <b>PERMANENTLY!!!</b>",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheftCapsPercentOverseer:Theft",
+					"text": "Caps Theft Overseer Percentage",
+					"help": "The percentage of Caps taken when visiting the Overseer <b>PERMANENTLY!!!</b>",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text":"Gear Theft Settings",
+					"type":"section"
+				},
+				{
+					"id":"bTheftWeapon:Theft",
+					"text":"Weapon Theft",
+					"help":"Toggles whether all player weapons are stolen and stored until unassimilated",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bTheftArmor:Theft",
+					"text":"Apparel Theft",
+					"help":"Toggles whether all player apparel is stolen and stored until unassimilated",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bTheftPotion:Theft",
+					"text":"Aid Theft",
+					"help":"Toggles whether all player aid items are stolen and stored until unassimilated",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bTheftAmmo:Theft",
+					"text":"Ammo Theft",
+					"help":"Toggles whether all player ammo is stolen and stored until unassimilated",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Overseer",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the settings and chances to be assigned an Overseer on assimilation.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Overseer",
+					"text":"Enable Overseer",
+					"help":"Toggles whether an Overseer may be assigned when the player is assimilated (if Theft enabled)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Overseer Settings",
+					"type": "section"
+				},
+				{
+					"id":"iMaxVisitDays:Overseer",
+					"text": "Overseer Visit Days",
+					"help": "The number of game days before your Overseer must be visited",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMaxLateDays:Overseer",
+					"text": "Overseer Late Days",
+					"help": "The number of game days late before your Overseer sends faction members to check on you",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMaxLastChanceDays:Overseer",
+					"text": "Overseer Last Chance Days",
+					"help": "The number of additional game days after checking on you before the Overseer gives up on you",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iNonFactionKilledPlayerMultiplier:Overseer",
+					"text": "Expected Non-Faction Members Killed by Player Multiplier",
+					"help": "The multiplier applied to the expected number of non-faction members killed by the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpSuccessMultiplier:Overseer",
+					"text": "Expected Successful Help Quest Multiplier",
+					"help": "The multiplier applied to the expected number of successful Help Quests completed by the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iReminderGroupChance:Overseer",
+					"text": "Reminder Group Chance",
+					"help": "The chance that when late to see your Overseer that a reminder group will be sent",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iReminderGroupRadius:Overseer",
+					"text": "Reminder Group Spawn Point Search Radius",
+					"help": "The radius to search for a spawn point where reminder group will be sent",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1000,
+						"max": 10000,
+						"step": 100,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iReminderGroupDistance:Overseer",
+					"text": "Reminder Group Spawn Point Distance",
+					"help": "The distance from spawn point when reminder group will be sent",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1000,
+						"max": 10000,
+						"step": 100,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Overseer Faction Chances",
+					"type": "section"
+				},
+				{
+					"id":"iOccurs:Overseer",
+					"text": "Overseer Occurs",
+					"type": "stepper",
+					"help": "Toggles whether an Overseer is assigned never, always, or uses one of the faction chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iRaider:Overseer",
+					"text": "Raider Chance",
+					"help": "The chance that an Overseer is assigned for Raiders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGunner:Overseer",
+					"text": "Gunner Chance",
+					"help": "The chance that an Overseer is assigned for Gunners",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iChildrenOfAtom:Overseer",
+					"text": "Children of Atom Chance",
+					"help": "The chance that an Overseer is assigned for Children of Atom",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTriggermen:Overseer",
+					"text": "Triggermen Chance",
+					"help": "The chance that an Overseer is assigned for Triggermen",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iForged:Overseer",
+					"text": "Forged Chance",
+					"help": "The chance that an Overseer is assigned for Forged members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRailroad:Overseer",
+					"text": "Railroad Chance",
+					"help": "The chance that an Overseer is assigned for Railroad members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBrotherhoodOfSteel:Overseer",
+					"text": "Brotherhood of Steel Chance",
+					"help": "The chance that an Overseer is assigned for Brotherhood of Steel members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iInstitute:Overseer",
+					"text": "Institute Chance",
+					"help": "The chance that an Overseer is assigned for Institute members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMinutemen:Overseer",
+					"text": "Minutemen Chance",
+					"help": "The chance that an Overseer is assigned for Minutemen members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMutant:Overseer",
+					"text": "Super Mutant Chance",
+					"help": "The chance that an Overseer is assigned for Super Mutants (including Behemoths)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRustDevil:Overseer",
+					"text": "Rust Devil Chance",
+					"help": "The chance that an Overseer is assigned for Rust Devil members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTrapper:Overseer",
+					"text": "Trapper Chance",
+					"help": "The chance that an Overseer is assigned for Trapper members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iOperator:Overseer",
+					"text": "Operator Chance",
+					"help": "The chance that an Overseer is assigned for Operator members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPack:Overseer",
+					"text": "Pack Chance",
+					"help": "The chance that an Overseer is assigned for Pack members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iDisciple:Overseer",
+					"text": "Disciple Chance",
+					"help": "The chance that an Overseer is assigned for Disciple members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHubologist:Overseer",
+					"text": "Hubologist Chance",
+					"help": "The chance that an Overseer is assigned for Hubologist members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAtomCat:Overseer",
+					"text": "Atom Cat Chance",
+					"help": "The chance that an Overseer is assigned for Atom Cat members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Overseer Collar Chances",
+					"type": "section"
+				},
+				{
+					"id":"iCollarOccurs:Overseer",
+					"text": "Collar Occurs",
+					"type": "stepper",
+					"help": "Toggles whether a collar is equipped never, always, or uses one of the faction chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iCollarRaider:Overseer",
+					"text": "Raider Collar Chance",
+					"help": "The chance that a collar is equipped for Raiders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarGunner:Overseer",
+					"text": "Gunner Collar Chance",
+					"help": "The chance that a collar is equipped for Gunners",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarChildrenOfAtom:Overseer",
+					"text": "Children of Atom Collar Chance",
+					"help": "The chance that a collar is equipped for Children of Atom",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarTriggermen:Overseer",
+					"text": "Triggermen Collar Chance",
+					"help": "The chance that a collar is equipped for Triggermen",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarForged:Overseer",
+					"text": "Forged Collar Chance",
+					"help": "The chance that a collar is equipped for Forged members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarRailroad:Overseer",
+					"text": "Railroad Collar Chance",
+					"help": "The chance that a collar is equipped for Railroad members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarBrotherhoodOfSteel:Overseer",
+					"text": "Brotherhood of Steel Collar Chance",
+					"help": "The chance that a collar is equipped for Brotherhood of Steel members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarInstitute:Overseer",
+					"text": "Institute Collar Chance",
+					"help": "The chance that a collar is equipped for Institute members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarMinutemen:Overseer",
+					"text": "Minutemen Collar Chance",
+					"help": "The chance that a collar is equipped for Minutemen members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarMutant:Overseer",
+					"text": "Super Mutant Collar Chance",
+					"help": "The chance that a collar is equipped for Super Mutants (including Behemoths)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarRustDevil:Overseer",
+					"text": "Rust Devil Collar Chance",
+					"help": "The chance that a collar is equipped for Rust Devil members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarTrapper:Overseer",
+					"text": "Trapper Collar Chance",
+					"help": "The chance that a collar is equipped for Trapper members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarOperator:Overseer",
+					"text": "Operator Collar Chance",
+					"help": "The chance that a collar is equipped for Operator members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarPack:Overseer",
+					"text": "Pack Collar Chance",
+					"help": "The chance that a collar is equipped for Pack members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iDiscipleCollar:Overseer",
+					"text": "Disciple Collar Chance",
+					"help": "The chance that a collar is equipped for Disciple members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarHubologist:Overseer",
+					"text": "Hubologist Collar Chance",
+					"help": "The chance that a collar is equipped for Hubologist members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCollarAtomCat:Overseer",
+					"text": "Atom Cat Collar Chance",
+					"help": "The chance that a collar is equipped for Atom Cat members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Overseer Collar Settings",
+					"type": "section"
+				},
+				{
+					"id":"bRealHandcuffs:Overseer",
+					"text":"Use Real Handcuffs",
+					"help":"Toggles whether a shock collar from Real Handcuffs is used (if installed)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iRealHandcuffsMarkIIIChance:Overseer",
+					"text": "Real Handcuffs Mark III Collar Chance",
+					"help": "The chance that a shock collar from Real Handcuffs is a more difficult Mark III model (if installed)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Endings",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the settings and chances for endings when not assimilated.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Endings",
+					"text":"Enable Endings",
+					"help":"Toggles whether endings occur when the player does not get assimilated",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Ending Faction Chances",
+					"type": "section"
+				},
+				{
+					"id":"bSameAlwaysOccurs:Endings",
+					"text":"Always Occurs For Same Faction",
+					"help":"Toggles whether endings always occur for an already assimilated player with members of the same faction (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iOccurs:Endings",
+					"text": "Ending Occurs",
+					"type": "stepper",
+					"help": "Toggles whether endings occur never, always, or uses one of the faction chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iOther:Endings",
+					"text": "0 - Other Faction Chance",
+					"help": "The chance that endings occur for some other faction other than those below",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRaider:Endings",
+					"text": "1 - Raider Chance",
+					"help": "The chance that endings occur for Raiders",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGunner:Endings",
+					"text": "2 - Gunner Chance",
+					"help": "The chance that endings occur for Gunners",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iChildrenOfAtom:Endings",
+					"text": "3 - Children of Atom Chance",
+					"help": "The chance that endings occur for Children of Atom",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTriggermen:Endings",
+					"text": "4 - Triggermen Chance",
+					"help": "The chance that endings occur for Triggermen",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iForged:Endings",
+					"text": "5 - Forged Chance",
+					"help": "The chance that endings occur for Forged members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRailroad:Endings",
+					"text": "6 - Railroad Chance",
+					"help": "The chance that endings occur for Railroad members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBrotherhoodOfSteel:Endings",
+					"text": "7 - Brotherhood of Steel Chance",
+					"help": "The chance that endings occur for Brotherhood of Steel members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iInstitute:Endings",
+					"text": "8 - Institute Chance",
+					"help": "The chance that endings occur for Institute members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMinutemen:Endings",
+					"text": "9 - Minutemen Chance",
+					"help": "The chance that endings occur for Minutemen members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHuman:Endings",
+					"text": "10 - Other Human Chance",
+					"help": "The chance that endings occur for other humans",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGhoul:Endings",
+					"text": "11 - Ghoul Chance",
+					"help": "The chance that endings occur for Ghouls (non-feral)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iFeralGhoul:Endings",
+					"text": "12 - Feral Ghoul Chance",
+					"help": "The chance that endings occur for Feral Ghouls",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMutant:Endings",
+					"text": "13 - Super Mutant Chance",
+					"help": "The chance that endings occur for Super Mutants (including Behemoths)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSynth:Endings",
+					"text": "14 - Synth Chance",
+					"help": "The chance that endings occur for Synths",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRobot:Endings",
+					"text": "15 - Robot Chance",
+					"help": "The chance that endings occur for robots",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAnimal:Endings",
+					"text": "16 - Animal Chance",
+					"help": "The chance that endings occur for land animals (dogs, Yao Guai, wolves, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAlien:Endings",
+					"text": "17 - Alien Chance",
+					"help": "The chance that endings occur for Aliens",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBug:Endings",
+					"text": "18 - Bug Chance",
+					"help": "The chance that endings occur for bugs (ants, radroaches, stingwings, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSea:Endings",
+					"text": "19 - Sea Creature Chance",
+					"help": "The chance that endings occur for sea creatures (hermit crabs, mirelurks, etc.)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRustDevil:Endings",
+					"text": "20 - Rust Devil Chance",
+					"help": "The chance that endings occur for Rust Devil members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTrapper:Endings",
+					"text": "21 - Trapper Chance",
+					"help": "The chance that endings occur for Trapper members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iOperator:Endings",
+					"text": "22 - Operator Chance",
+					"help": "The chance that endings occur for Operator members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPack:Endings",
+					"text": "23 - Pack Chance",
+					"help": "The chance that endings occur for Pack members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iDisciple:Endings",
+					"text": "24 - Disciple Chance",
+					"help": "The chance that endings occur for Disciple members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHubologist:Endings",
+					"text": "25 - Hubologist Chance",
+					"help": "The chance that endings occur for Hubologist members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAtomCat:Endings",
+					"text": "26 - Atom Cat Chance",
+					"help": "The chance that endings occur for Atom Cat members",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Ending Chances",
+					"type": "section"
+				},
+				{
+					"id":"iRape:Endings",
+					"text": "Non-consensual Chance",
+					"help": "The chance that an ending ends up in a non-consensual act",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTheft:Endings",
+					"text": "Theft Chance",
+					"help": "The chance that an ending ends up in theft",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBoundInPublic:Endings",
+					"text": "Bound in Public Chance",
+					"help": "The chance that an ending ends up being Bound in Public (if installed)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPlugsOfTheCommonwealth:Endings",
+					"text": "POTC Chance",
+					"help": "The chance that an ending ends up being POTC (if installed)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRealHandcuffs:Endings",
+					"text": "Real Handcuffs Chance",
+					"help": "The chance that an ending ends up having Real Handcuffs applied (if installed)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHingedHandcuffs:Endings",
+					"text": "Hinged Handcuffs Chance",
+					"help": "The chance that a Real Handcuffs ending ends up with hinged handcuffs applied (if installed)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Ending Settings",
+					"type": "section"
+				},
+				{
+					"id": "iSexDuration:Endings",
+					"text": "Romance Duration",
+					"help": "The number of seconds for romance animations (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 300,
+						"step": 10,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bSexUseFurniture:Endings",
+					"text":"Use Furniture",
+					"help":"Toggles if furniture is used during romance animations",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id": "iSexFurnitureRadius:Endings",
+					"text": "Furniture Search Radius",
+					"help": "The radius used when searching for furniture to use during romance animations (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 2000,
+						"step": 50,
+						"sourceType": "ModSettingInt"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Gift",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the settings and chances when gifts are given to the player.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Gift",
+					"text":"Enable Gifts",
+					"help":"Toggles whether the player is allowed to receive gifts",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Gift Chances",
+					"type": "section"
+				},
+				{
+					"id":"bSameAlwaysOccurs:Gift",
+					"text":"Always Occurs For Same Faction",
+					"help":"Toggles whether an already assimilated player always receives gifts from members of the same faction (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iOccurs:Gift",
+					"text": "Gift Occurs",
+					"type": "stepper",
+					"help": "Toggles if the player receives gifts never, always, or uses one of the chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iCombat:Gift",
+					"text":"Combat Gift Chance",
+					"help":"The chance that a player receives gifts after combat",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRape:Gift",
+					"text":"Non-consensual Gift Chance",
+					"help":"The chance that a player receives gifts after non-consensual acts",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iProstitution:Gift",
+					"text":"Prostitution Gift Chance",
+					"help":"The chance that a player receives gifts after prostitution",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHug:Gift",
+					"text":"Hugging Gift Chance",
+					"help":"The chance that a player receives gifts after hugging",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iKiss:Gift",
+					"text":"Kissing Gift Chance",
+					"help":"The chance that a player receives gifts after kissing",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTalk:Gift",
+					"text":"Talk Gift Chance",
+					"help":"The chance that the player receives gifts when simply asking for them",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSex:Gift",
+					"text":"Romance Gift Chance",
+					"help":"The chance that a player receives gifts after consensual romance",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelp:Gift",
+					"text":"Helping Gift Chance",
+					"help":"The chance that a player receives gifts for helping with side-quests",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Gift Amounts",
+					"type": "section"
+				},
+				{
+					"id":"iMin:Gift",
+					"text":"Minimum Gift Count",
+					"help":"The minimum number of gifts that may be given to the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMax:Gift",
+					"text":"Maximum Gift Count",
+					"help":"The maximum number of gifts that may be given to the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 10,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCapsMin:Gift",
+					"text":"Minimum Caps Gift",
+					"help":"The minimum number of caps that may be given to the player as a gift",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iCapsMax:Gift",
+					"text":"Maximum Caps Gift",
+					"help":"The maximum number of caps that may be given to the player as a gift",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAmmoMin:Gift",
+					"text":"Minimum Ammo Gift",
+					"help":"The minimum number of ammunition that may be given to the player as a gift",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAmmoMax:Gift",
+					"text":"Maximum Ammo Gift",
+					"help":"The maximum number of ammunition that may be given to the player as a gift",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBobbyPinMin:Gift",
+					"text":"Minimum Bobby Pin Gift",
+					"help":"The minimum number of Bobby Pins that may be given to the player as a gift",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBobbyPinMax:Gift",
+					"text":"Maximum Bobby Pin Gift",
+					"help":"The maximum number of Bobby Pins that may be given to the player as a gift",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Talk",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the settings and chances when talking via the Hotkey menu.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Talk",
+					"text":"Enable Talk",
+					"help":"Toggles whether talking to the closest friendly partner is enabled",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Talk Settings",
+					"type": "section"
+				},
+				{
+					"id":"fLockedGameHours:Talk",
+					"text": "Locked Game Hours",
+					"help": "The number of game hours that must pass before the player can talk to a partner again",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fUpsetLockedGameHours:Talk",
+					"text": "Upset Locked Game Hours",
+					"help": "The number of game hours that must pass before the player can talk to an upset partner again",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fDoctorLockedGameHours:Talk",
+					"text": "Doctor Locked Game Hours",
+					"help": "The number of game hours that must pass before the player can talk to a doctor again",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id": "iActorsForDoctor:Talk",
+					"text": "Actors For Doctor",
+					"help": "The number of actors required at a location for one of them to be a doctor (default: 5 recommended)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 50,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Chat Chances",
+					"type": "section"
+				},
+				{
+					"id":"iChatRepGainChance:Talk",
+					"text": "Chat Reputation Gain Chance",
+					"help": "The chance that an assimilated player gains reputation after chatting (amount in Assimilation tab)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Help Chances",
+					"type": "section"
+				},
+				{
+					"id":"bHelpEnable:Talk",
+					"text":"Enable Help",
+					"help":"Toggles whether helping is allowed when talking to the closest friendly partner",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bHelpSameAlwaysAffected:Talk",
+					"text":"Always Occurs For Same Faction",
+					"help":"Toggles whether the player can always help members of the same faction (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iHelpAffected:Talk",
+					"text": "Help Occurs",
+					"type": "stepper",
+					"help": "Toggles if the player can help a partner never, always, or uses one of the chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iHelpOtherChance:Talk",
+					"text": "Other Help Chance",
+					"help": "The chance that a partner other than those below will allow the player to help them",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpRaiderChance:Talk",
+					"text": "Raider Help Chance",
+					"help": "The chance that the player can help a Raider partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpGunnerChance:Talk",
+					"text": "Gunner Help Chance",
+					"help": "The chance that the player can help a Gunner partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpChildrenOfAtomChance:Talk",
+					"text": "Children of Atom Help Chance",
+					"help": "The chance that the player can help a Children of Atom partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpTriggermenChance:Talk",
+					"text": "Triggermen Help Chance",
+					"help": "The chance that the player can help a Triggermen partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpForgedChance:Talk",
+					"text": "Forged Help Chance",
+					"help": "The chance that the player can help a Forged partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpRailroadChance:Talk",
+					"text": "Railroad Help Chance",
+					"help": "The chance that the player can help a Railroad partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpBrotherhoodOfSteelChance:Talk",
+					"text": "Brotherhood of Steel Help Chance",
+					"help": "The chance that the player can help a Brotherhood of Steel partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpInstituteChance:Talk",
+					"text": "Institute Help Chance",
+					"help": "The chance that the player can help an Institute partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpMinutemenChance:Talk",
+					"text": "Minutemen Help Chance",
+					"help": "The chance that the player can help a Minutemen partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpMutantChance:Talk",
+					"text": "Super Mutant Help Chance",
+					"help": "The chance that the player can help a Super Mutant partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpRustDevilChance:Talk",
+					"text": "Rust Devil Help Chance",
+					"help": "The chance that the player can help a Rust Devil partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpTrapperChance:Talk",
+					"text": "Trapper Help Chance",
+					"help": "The chance that the player can help a Trapper partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpOperatorChance:Talk",
+					"text": "Operator Help Chance",
+					"help": "The chance that the player can help an Operator partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpPackChance:Talk",
+					"text": "Pack Help Chance",
+					"help": "The chance that the player can help a Pack partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpDiscipleChance:Talk",
+					"text": "Disciple Help Chance",
+					"help": "The chance that the player can help a Disciple partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpHubologistChance:Talk",
+					"text": "Hubologist Help Chance",
+					"help": "The chance that the player can help a Hubologist partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHelpAtomCatChance:Talk",
+					"text": "Atom Cat Help Chance",
+					"help": "The chance that the player can help a Atom Cat partner",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Help Settings",
+					"type": "section"
+				},
+				{
+					"id":"fHelpLockedGameHours:Talk",
+					"text": "Help Locked Game Hours",
+					"help": "The number of game hours that must pass before the player can repeat a Help Quest again",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 120,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"iHelpFinishAffect:Talk",
+					"text": "Affect After Help Finished",
+					"type": "stepper",
+					"help": "Toggles if the player is affected after a Help Quest is finished",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Success", "Failure", "Always", "Never"]
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Romance Chances",
+					"type": "section"
+				},
+				{
+					"id":"bSexEnable:Talk",
+					"text":"Enable Romance",
+					"help":"Toggles whether romance dialogue and choices are available",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bSexSameAlwaysAffected:Talk",
+					"text":"Always Occurs For Same Faction",
+					"help":"Toggles if the player is always romanced by members of the same faction (overrides next setting)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iSexAffected:Talk",
+					"text": "Romance Occurs",
+					"type": "stepper",
+					"help": "Toggles if a partner romances the player never, always, or uses one of the chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iSexOtherChance:Talk",
+					"text": "Other Romance Chance",
+					"help": "The chance that a partner other than those below will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexRaiderChance:Talk",
+					"text": "Raider Romance Chance",
+					"help": "The chance that a Raider partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexGunnerChance:Talk",
+					"text": "Gunner Romance Chance",
+					"help": "The chance that a Gunner partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexChildrenOfAtomChance:Talk",
+					"text": "Children of Atom Romance Chance",
+					"help": "The chance that a Children of Atom partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexTriggermenChance:Talk",
+					"text": "Triggermen Romance Chance",
+					"help": "The chance that a Triggermen partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexForgedChance:Talk",
+					"text": "Forged Romance Chance",
+					"help": "The chance that a Forged partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexRailroadChance:Talk",
+					"text": "Railroad Romance Chance",
+					"help": "The chance that a Railroad partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexBrotherhoodOfSteelChance:Talk",
+					"text": "Brotherhood of Steel Romance Chance",
+					"help": "The chance that a Brotherhood of Steel partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexInstituteChance:Talk",
+					"text": "Institute Romance Chance",
+					"help": "The chance that an Institute partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexMinutemenChance:Talk",
+					"text": "Minutemen Romance Chance",
+					"help": "The chance that a Minutemen partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexMutantChance:Talk",
+					"text": "Super Mutant Romance Chance",
+					"help": "The chance that a Super Mutant partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexRustDevilChance:Talk",
+					"text": "Rust Devil Romance Chance",
+					"help": "The chance that a Rust Devil partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexTrapperChance:Talk",
+					"text": "Trapper Romance Chance",
+					"help": "The chance that a Trapper partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexOperatorChance:Talk",
+					"text": "Operator Romance Chance",
+					"help": "The chance that an Operator partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexPackChance:Talk",
+					"text": "Pack Romance Chance",
+					"help": "The chance that a Pack partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexDiscipleChance:Talk",
+					"text": "Disciple Romance Chance",
+					"help": "The chance that a Disciple partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexHubologistChance:Talk",
+					"text": "Hubologist Romance Chance",
+					"help": "The chance that a Hubologist partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexAtomCatChance:Talk",
+					"text": "Atom Cat Romance Chance",
+					"help": "The chance that an Atom Cat partner will romance the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSexProstitutionPenalty:Talk",
+					"text": "Prostitution Chance Penalty",
+					"help": "The penalty percentage deducted from the chance that a partner will romance the player for prostitution",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Romance Settings",
+					"type": "section"
+				},
+				{
+					"id":"iSexProstitutionBase:Talk",
+					"text": "Prostitution Base",
+					"help": "The base Caps amount a partner is charged for prostitution modified by Charisma and faction reputation",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 1000,
+						"step": 10,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id": "iSexDuration:Talk",
+					"text": "Romance Duration",
+					"help": "The number of seconds for romance animations (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 300,
+						"step": 10,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bSexUseFurniture:Talk",
+					"text":"Use Furniture",
+					"help":"Toggles if furniture is used during romance animations",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id": "iSexFurnitureRadius:Talk",
+					"text": "Furniture Search Radius",
+					"help": "The radius used when searching for furniture to use during romance animations (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 2000,
+						"step": 50,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bSexAttributes:Talk",
+					"text":"Use Sex Attributes",
+					"help":"Toggles whether attributes from Sex Attributes affects dialogue and choices (if installed)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Hotkeys",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the hotkeys used in the mod.",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Hotkey Settings",
+					"type": "section"
+				},
+				{
+					"id":"bGiveConsumableOnUse:Hotkeys",
+					"text":"Give Consumable Hotkey On Use",
+					"help":"Toggles whether another consumable hotkey is given when used",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Actions",
+					"type": "section"
+				},
+				{
+					"id": "AssimilationHotkey:Hotkeys",
+					"text": "Assimilation Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey tries to assimilate the player with the closest enemy"
+				},
+				{
+					"id": "PlayerHotkey:Hotkeys",
+					"text": "Player Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey shows player actions like talking with the closest friendly partner"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Gear Save",
+					"type": "section"
+				},
+				{
+					"id": "RegularSave:Hotkeys",
+					"text": "Regular Gear Save Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey saves the gear that is equipped when not in combat or bad weather"
+				},
+				{
+					"id": "HelmetSave:Hotkeys",
+					"text": "Combat Gear Save Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey saves the gear that is equipped when combat starts and removed when it ends"
+				},
+				{
+					"id": "GasMaskSave:Hotkeys",
+					"text": "Bad Weather Gear Save Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey saves the gear that is equipped when bad weather starts and removed when it ends"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Gear Toggle",
+					"type": "section"
+				},
+				{
+					"id": "HelmetToggle:Hotkeys",
+					"text": "Combat Gear Toggle Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey toggles if your last saved combat gear is equipped when combat starts and removed when it ends"
+				},
+				{
+					"id": "GasMaskToggle:Hotkeys",
+					"text": "Bad Weather Gear Toggle Hotkey",
+					"type": "hotkey",
+					"help": "This hotkey toggles if your last saved bad weather gear is equipped when bad weather starts and removed when it ends"
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Debug",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "<p align='center'><b><font size='26'>WARNING!!!</font><br/><font size='22'>Do not select these actions unless you <u>know what you're doing</u> as they could have unexpected results if run at inappropriate times.</font></b></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"id":"bDebugNotifications:Debug",
+					"text":"Debug Notifications",
+					"help":"Toggles whether debug notifications are added to the Papyrus script log",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id":"bDetailedDebugNotifications:Debug",
+					"text":"Detailed Debug Notifications",
+					"help":"Toggles whether detailed debug notifications are added to the Papyrus script log",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Debug (very safe, only examines data)",
+					"type": "section"
+				},
+				{
+					"text": "Mod Running Check",
+					"help": "Checks if the Main Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckRunning"
+					}
+				},
+				{
+					"text": "Talk Running Check",
+					"help": "Checks if the Talk Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckTalk"
+					}
+				},
+				{
+					"text": "Behaviors Running Check",
+					"help": "Checks if the Behaviors Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckBehaviors"
+					}
+				},
+				{
+					"text": "Theft Running Check",
+					"help": "Checks if the Theft Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckTheft"
+					}
+				},
+				{
+					"text": "Assimilated Check",
+					"help": "Checks if the Assimilation Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckAssimilated"
+					}
+				},
+				{
+					"text": "Gift Running Check",
+					"help": "Checks if the Gift Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckGift"
+					}
+				},
+				{
+					"text": "Companion 01 Running Check",
+					"help": "Checks if the Companion 01 Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckCompanion01"
+					}
+				},
+				{
+					"text": "Companion 02 Running Check",
+					"help": "Checks if the Companion 02 Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckCompanion02"
+					}
+				},
+				{
+					"text": "Endings Running Check",
+					"help": "Checks if the Endings Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckEndings"
+					}
+				},
+				{
+					"text": "Overseer Running Check",
+					"help": "Checks if the Overseer Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "CheckOverseer"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Body Area Actions (low risk, only changes player looks)",
+					"type": "section"
+				},
+				{
+					"text": "Affect Hair",
+					"help": "Affects the player hair as a random faction",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "AffectHair"
+					}
+				},
+				{
+					"text": "Affect Apparel",
+					"help": "Affects the player apparel as a random faction",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "AffectApparel"
+					}
+				},
+				{
+					"text": "Affect Body",
+					"help": "Affects the player body as a random faction",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "AffectBody"
+					}
+				},
+				{
+					"text": "Affect Skin",
+					"help": "Affects the player skin as a random faction",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "AffectSkin"
+					}
+				},
+				{
+					"text": "Affect Face",
+					"help": "Affects the player face as a random faction",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "AffectFace"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Quest Actions (medium risk, changes Quest states)",
+					"type": "section"
+				},
+				{
+					"text": "Reset Toggle",
+					"help": "Clears the regular, combat and bad weather gear plus stops them from toggling",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "ResetToggle"
+					}
+				},
+				{
+					"text": "Reset Reputation",
+					"help": "Resets the faction reputation to zero if assimilated",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "ResetAssimilatedRep"
+					}
+				},		
+				{
+					"text": "Unlock Stolen Gear",
+					"help": "Unlocks the stolen player gear container during assimilation",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "UnlockStolenGear"
+					}
+				},		
+				{
+					"text": "Finish Talk",
+					"help": "Force stops the Talk Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "FinishTalk"
+					}
+				},
+				{
+					"text": "Finish Behaviors",
+					"help": "Force stops the Behaviors Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "FinishBehaviors"
+					}
+				},				
+				{
+					"text": "Finish Assimilation",
+					"help": "Force stops the Assimilation Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "Unassimilate"
+					}
+				},				
+				{
+					"text": "Finish Companion 01",
+					"help": "Force stops the Companion 01 Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "FinishCompanion01"
+					}
+				},
+				{
+					"text": "Finish Companion 02",
+					"help": "Force stops the Companion 02 Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "FinishCompanion02"
+					}
+				},
+				{
+					"text": "Finish Endings",
+					"help": "Force stops the Endings Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "FinishEndings"
+					}
+				},				
+				{
+					"text": "Finish Overseer",
+					"help": "Force stops the Overseer Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "FinishOverseer"
+					}
+				},
+				{
+					"id":"bForceHelpQuest:Debug",
+					"text":"Force Help Quest",
+					"help":"Toggles whether the Help Quest started will be forced.",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id": "iForceHelpQuestIndex:Debug",
+					"text": "Force Help Quest Index",
+					"help": "The index of the Help Quest to always start when enabled.",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 9,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},				
+				{ "type":"spacer" },
+				{
+					"text": "Mod Actions (high risk, do not use unless necessary)",
+					"type": "section"
+				},
+				{
+					"text": "Clear Doctors List",
+					"help": "Clears the saved list of actors that were marked as doctors during assimilation",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "ClearDoctors"
+					}
+				},
+				{
+					"text": "Clear Resetable Zone List",
+					"help": "Clears the saved list of cleared workshop zone locations that were marked as not resetable (Careful! Could lose settlement builds if they reset!)",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "ClearResetableZones"
+					}
+				},
+				{
+					"text": "Stop All Help Quests",
+					"help": "Stops all the Help Quests (can be used in case they get stuck for some reason)",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_Main",
+						"function": "StopAllHelpQuests"
+					}
+				}
+			]
+		}
+	]
+}

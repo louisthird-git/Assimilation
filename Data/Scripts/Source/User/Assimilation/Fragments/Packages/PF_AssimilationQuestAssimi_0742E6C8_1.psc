@@ -1,0 +1,37 @@
+;BEGIN FRAGMENT CODE - Do not edit anything between this and the end comment
+Scriptname Assimilation:Fragments:Packages:PF_AssimilationQuestAssimi_0742E6C8_1 Extends Package Hidden Const
+
+;BEGIN FRAGMENT Fragment_Begin
+Function Fragment_Begin(Actor akActor)
+;BEGIN CODE
+If akActor != None
+    akActor.StopCombat()
+    akActor.StopCombatAlarm()
+EndIf
+;END CODE
+EndFunction
+;END FRAGMENT
+
+;BEGIN FRAGMENT Fragment_Change
+Function Fragment_Change(Actor akActor)
+;BEGIN CODE
+If akActor != None
+    akActor.StopCombat()
+    akActor.StopCombatAlarm()
+EndIf
+;END CODE
+EndFunction
+;END FRAGMENT
+
+;BEGIN FRAGMENT Fragment_End
+Function Fragment_End(Actor akActor)
+;BEGIN CODE
+If akActor != None
+    akActor.StopCombat()
+    akActor.StopCombatAlarm()
+EndIf
+;END CODE
+EndFunction
+;END FRAGMENT
+
+;END FRAGMENT CODE - Do not edit anything between this and the begin comment

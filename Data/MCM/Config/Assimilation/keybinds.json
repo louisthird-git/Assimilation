@@ -1,0 +1,68 @@
+{
+	"modName": "Assimilation",
+	"keybinds": [
+		{
+			"id": "AssimilationHotkey:Hotkeys",
+			"desc": "Assimilation Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "AssimilationHotkey"
+			}
+		},
+		{
+			"id": "PlayerHotkey:Hotkeys",
+			"desc": "Player Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "PlayerHotkey"
+			}
+		},
+		{
+			"id": "RegularSave:Hotkeys",
+			"desc": "Regular Gear Save Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "RegularSave"
+			}
+		},
+		{
+			"id": "HelmetSave:Hotkeys",
+			"desc": "Combat Gear Save Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "HelmetSave"
+			}
+		},
+		{
+			"id": "GasMaskSave:Hotkeys",
+			"desc": "Bad Weather Gear Save Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "GasMaskSave"
+			}
+		},
+		{
+			"id": "HelmetToggle:Hotkeys",
+			"desc": "Combat Gear Toggle Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "HelmetToggle"
+			}
+		},
+		{
+			"id": "GasMaskToggle:Hotkeys",
+			"desc": "Bad Weather Gear Toggle Hotkey",
+			"action": {
+				"type": "CallFunction",
+				"form": "Assimilation.esp|071DCDA4",
+				"function": "GasMaskToggle"
+			}
+		}
+	]
+}
