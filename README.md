@@ -17,7 +17,7 @@ For user-facing info, see the public docs:
 
 Quest Architecture
 
-```mermaid```
+```mermaid
 flowchart TD
     Main["Main"]
     Physical["Skin<br/>Hair<br/>Face<br/>Body<br/>Apparel<br/>FEV"]
@@ -65,4 +65,4 @@ flowchart TD
     Behavior --> Ending
     Behavior --> Retribution
     Ending -->|affect| Main
-```mermaid```
+```
