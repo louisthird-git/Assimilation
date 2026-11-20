@@ -15,8 +15,7 @@ BA2 packaging and 7z final archives handled externally via Archive2 and 7-Zip.
 For user-facing info, see the public docs:
 👉 [Assimilation-Docs](https://github.com/louisthird-git/Assimilation-Docs)
 
-Quest Architecture
-
+## Quest Architecture
 ```mermaid
 flowchart TD
     Main["Main"]
