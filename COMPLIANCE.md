@@ -62,3 +62,4 @@ Assimilation prioritizes user choice and platform compliance. By providing:
 - and a clear, modular system,
 
 the mod ensures that both private adult players and public-facing demos are supported without risk of violating content guidelines.
+
