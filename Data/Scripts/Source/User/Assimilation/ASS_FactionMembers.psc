@@ -2,8 +2,17 @@ Scriptname Assimilation:ASS_FactionMembers extends RefCollectionAlias
 	{Actors that are part of your faction}
 
 Group ModScripts
+	Assimilation:ASS_Util Property ASS_Util Auto Const Mandatory
+		{Utilities script}
 	Assimilation:ASS_Faction Property ASS_Faction Auto Const Mandatory
 		{Faction script}
+	Assimilation:ASS_Retribution Property ASS_Retribution Auto Const Mandatory
+		{Retribution script}
+EndGroup
+
+Group GameAssets
+	Actor Property PlayerRef Auto Const Mandatory
+		{the player}
 EndGroup
 
 Group ModAssets
@@ -11,15 +20,19 @@ Group ModAssets
 		{This reference collection}
 EndGroup
 
+Bool bAssimilationFriendsRetribution
+
 ; ======================================== EVENTS
 
 Event OnAliasInit()
+	bAssimilationFriendsRetribution = ASS_Util.BoolSetting("bAssimilationFriends:Retribution")
 	If GetOwningQuest().IsRunning()
 		RegisterForDeath()
 	EndIf
 EndEvent
 
 Event OnAliasReset()
+	bAssimilationFriendsRetribution = ASS_Util.BoolSetting("bAssimilationFriends:Retribution")
 	If GetOwningQuest().IsRunning()
 		RegisterForDeath()
 	EndIf
@@ -36,7 +49,10 @@ Event OnDeath(ObjectReference akSenderRef, Actor akKiller)
 		RemoveAll()
 	Else
 		Actor kVictim = akSenderRef as Actor
-		ASS_Faction.Killed(kVictim, akKiller, true)
+		If akKiller == PlayerRef && bAssimilationFriendsRetribution
+			ASS_Retribution.StartRetribution(kVictim)
+		EndIf
+		ASS_Faction.Killed(kVictim, akKiller, true, true)
 		RemoveRef(akSenderRef)
 	EndIf
 EndEvent

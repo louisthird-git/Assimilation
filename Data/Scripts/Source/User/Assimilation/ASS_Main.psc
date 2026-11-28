@@ -16,14 +16,15 @@ Group ModScripts
 	Assimilation:ASS_Skin Property ASS_Skin Auto Const Mandatory
 	Assimilation:ASS_Face Property ASS_Face Auto Const Mandatory
 	Assimilation:ASS_Faction Property ASS_Faction Auto Const Mandatory
-	Assimilation:ASS_Gift Property ASS_Gift Auto Const Mandatory
 	Assimilation:ASS_Assimilation Property ASS_Assimilation Auto Const Mandatory
-	Assimilation:ASS_Companions Property ASS_Companion01 Auto Const Mandatory
-	Assimilation:ASS_Companions Property ASS_Companion02 Auto Const Mandatory
-	Assimilation:ASS_Theft Property ASS_Theft Auto Const Mandatory
 	Assimilation:ASS_Behavior Property ASS_Behavior Auto Const Mandatory
 	Assimilation:ASS_Talk Property ASS_Talk Auto Const Mandatory
 	Assimilation:ASS_Player Property ASS_Player Auto Const Mandatory
+	Assimilation:ASS_Retribution Property ASS_Retribution Auto Const Mandatory
+	Assimilation:ASS_HitSquad Property ASS_HitSquad Auto Const Mandatory
+	Assimilation:ASS_Theft Property ASS_Theft Auto Const Mandatory
+	Assimilation:ASS_Ending Property ASS_Ending Auto Const Mandatory
+	Assimilation:ASS_Overseer Property ASS_Overseer Auto Const Mandatory
 	Assimilation:ASS_API Property ASS_API Auto Const Mandatory
 EndGroup
 
@@ -36,34 +37,17 @@ Group GameAssets
 	Faction Property PlayerFaction Auto Const Mandatory
 	Faction Property PlayerFriendFaction Auto Const Mandatory
 	Faction Property PotentialCompanionFaction Auto Const Mandatory
-	Faction Property DialogueDoctorsFaction Auto Const Mandatory
 EndGroup
 
 Group ModAssets
-	Quest Property AssimilationMainQuest Auto Const Mandatory
-	Quest Property AssimilationQuest Auto Const Mandatory
-	Quest Property AssimilationGiftQuest Auto Const Mandatory
-	Quest Property AssimilationCompanion01Quest Auto Const Mandatory
-	Quest Property AssimilationCompanion02Quest Auto Const Mandatory
-	Quest Property AssimilationDismissCompanionsQuest Auto Const Mandatory
 	Quest Property AssimilationBehaviorQuest Auto Const Mandatory
-	Quest Property AssimilationTheftQuest Auto Const Mandatory
-	Quest Property AssimilationTalkQuest Auto Const Mandatory
-	Quest Property AssimilationEndingQuest Auto Const Mandatory
-	Quest Property AssimilationOverseerQuest Auto Const Mandatory
-
+		{behavior quest to reset the wait time}
 	Faction Property AssimilationCharmedFaction Auto Const Mandatory
 		{Assimilation Charmed Faction}
 	ReferenceAlias Property Partner_Alias Auto Const Mandatory
 		{partner in the behavior quest}
-	GlobalVariable Property AssimilationState Auto Const Mandatory
-		{Assimilation state global variable}
 	GlobalVariable Property AssimilationRomance Auto Const Mandatory
 		{romance available?}
-	FormList Property Assimilation_ResetableZoneList Auto Const Mandatory
-		{zones that have been marked as resetable}
-	RefCollectionAlias Property Doctors Auto Const Mandatory
-		{actors assigned the DialogueDoctorsFaction}
 	GlobalVariable Property AssimilationRelocate Auto Const Mandatory
 		{relocation allowed?}
 	GlobalVariable Property AssimilationTheft Auto Const Mandatory
@@ -79,26 +63,18 @@ Group ModAssets
 		{Keywords below}
 	Keyword Property AssimilationPartner Auto Const Mandatory
 		{last partner the player had}
+
+	; what was the last action from
 	Keyword Property AssimilationCombat Auto Const Mandatory
-		{last animation was combat}
 	Keyword Property AssimilationSex Auto Const Mandatory
-		{last animation was sex}
 	Keyword Property AssimilationHelp Auto Const Mandatory
-		{last animation was from helping faction members}
 	Keyword Property AssimilationHug Auto Const Mandatory
-		{last animation was hugging}
 	Keyword Property AssimilationKiss Auto Const Mandatory
-		{last animation was kissing}
 	Keyword Property AssimilationRape Auto Const Mandatory
-		{last animation was rape}
 	Keyword Property AssimilationPose Auto Const Mandatory
-		{last animation was a pose}
 	Keyword Property AssimilationMasturbation Auto Const Mandatory
-		{last animation was from masturbation}
 	Keyword Property AssimilationPlease Auto Const Mandatory
-		{last animation was pleasing a partner}
 	Keyword Property AssimilationProstitution Auto Const Mandatory
-		{last animation was from prostitution}
 
 	ActorValue Property AssimilationInfoAffectCombatAV Auto Const Mandatory
 		{number of times actor affected or player has been affected from combat}
@@ -129,7 +105,7 @@ String sVersion = ""
 ; ======================================== VERSION
 
 String Function GetVersion()
-	Return "3.3"   ; REMEMBER TO UPDATE VersionHeader Property
+	Return "4.1"   ; REMEMBER TO UPDATE VersionHeader Property
 EndFunction
 
 ; ======================================== STARTUP AND SHUTDOWN
@@ -138,8 +114,10 @@ Function PerformUpdateIfNeeded()
 	If sVersion != GetVersion()
 		ASS_Util.Note("Updating from version " + sVersion + " to " + GetVersion())
 		Shutdown()
-		While bShuttingDown
+		Int i = 0
+		While bShuttingDown && i < 30
 			Utility.Wait(1.0)
+			i += 1
 		EndWhile
 
 		; perform any necessary updates
@@ -153,6 +131,11 @@ Function PerformUpdateIfNeeded()
 		ASS_Skin.Update()
 		ASS_Face.Update()
 		ASS_Faction.Update()
+		ASS_Retribution.Update()
+		ASS_HitSquad.Update()
+		ASS_Theft.Update()
+		ASS_Ending.Update()
+		ASS_Overseer.Update()
 
 		sVersion = GetVersion()
 		ASS_Util.Note("Updated to version " + sVersion)
@@ -169,8 +152,7 @@ Function Startup()
 	if !bStartingUp
 		bStartingUp = true
 		ASS_Util.Log("Main: starting")
-
-		CheckForLLFP()
+		ReadSettings()
 
 		AssimilationCharmedFaction.SetAlly(PotentialCompanionFaction)
 		AssimilationCharmedFaction.SetAlly(CurrentCompanionFaction)
@@ -181,6 +163,7 @@ Function Startup()
 		RegisterForExternalEvent("OnMCMSettingChange|" + ASS_Util.GetModName(), "OnMCMSettingChange")
 		RegisterForRemoteEvent(PlayerRef, "OnPlayerLoadGame")
 
+		CheckFO4StringUtils()
 		RegisterAAF(true)
 
 		ASS_Hotkeys.RefreshOnInit()
@@ -192,20 +175,23 @@ Function Startup()
 		ASS_Face.RefreshOnInit()
 		ASS_Player.RefreshOnInit()
 		ASS_Talk.RefreshOnInit()
+		ASS_Retribution.RefreshOnInit()
+		ASS_HitSquad.RefreshOnInit()
+		ASS_Theft.RefreshOnInit()
+		ASS_Ending.RefreshOnInit()
+		ASS_Overseer.RefreshOnInit()
 
 		bStartingUp = false
 		ASS_Util.Note("started")
 	EndIf
 EndFunction
 
-Function CheckForLLFP()
-	Int LLFPPluginVersion = LL_FourPlay.GetLLFPPluginVersion() as Int
-	Int LLFPScriptVersion = LL_FourPlay.GetLLFPScriptVersion() as Int
-	If LLFPPluginVersion
-		ASS_Util.Debug("Main: LL_FourPlay Plugin version:" + LLFPPluginVersion + " Script version:" + LLFPScriptVersion)
-	Else
- 		ASS_Util.Log("Main: Portions of mod may not work as LL_FourPlay was not found")
+Function CheckFO4StringUtils()
+	If !ASS_Deps.IsFO4StringUtilsInstalled()
+		ASS_Util.Note("ERROR: FO4StringUtils is required and not detected")
+		Return
 	EndIf
+	ASS_Util.Log("FO4StringUtils Installed. VersionInfo:" + FO4StringUtils.VersionInfo())
 EndFunction
 
 Bool Function IsAAFAvailable()
@@ -214,7 +200,7 @@ EndFunction
 
 Function RegisterAAF(Bool abUpdate = false)
 	If abUpdate
-		UpdateSettings()
+		ReadSettings()
 	EndIf
 	If bEnable && bEnableSex
 		AssimilationRomance.SetValue(1)
@@ -234,7 +220,7 @@ EndFunction
 
 Function UnregisterAAF(Bool abUpdate = false)
 	If abUpdate
-		UpdateSettings()
+		ReadSettings()
 	EndIf
 	If IsAAFAvailable()
 		UnregisterForCustomEvent(AAF_API, "OnAnimationStart")
@@ -303,6 +289,10 @@ Event OnQuestShutdown()
 EndEvent
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
+	If bAffectLock
+		ASS_Util.Note("WARNING: Recovered from a previous affect lock")
+		bAffectLock = false
+	EndIf
 	PerformUpdateIfNeeded()
 
 	AssimilationCharmedFaction.SetAlly(PotentialCompanionFaction)
@@ -325,9 +315,14 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 	ASS_Face.RefreshOnLoad()
 	ASS_Player.RefreshOnLoad()
 	ASS_Talk.RefreshOnLoad()
+	ASS_Retribution.RefreshOnLoad()
+	ASS_HitSquad.RefreshOnLoad()
+	ASS_Theft.RefreshOnLoad()
+	ASS_Ending.RefreshOnLoad()
+	ASS_Overseer.RefreshOnLoad()
 EndEvent
 
-Function UpdateSettings()
+Function ReadSettings()
 	bEnable = ASS_Util.BoolSetting("bEnable:General")
 	bEnableSex = ASS_Util.BoolSetting("bEnableSex:General")
 	bEnableAssimilation = ASS_Util.BoolSetting("bEnable:Assimilation")
@@ -341,7 +336,7 @@ Function OnMCMSettingChange(String asModName, String id)
 		If id == "bEnable:General" || id == "bEnableSex:General"
 			UpdateAAF()
 		ElseIf id == "bEnable:Assimilation" || id == "bEnableXp:General" || id == "bEnable:Areas" || id == "bBodyAffectedByActions:Areas"
-			UpdateSettings()
+			ReadSettings()
 		EndIf
 
 		ASS_Util.CheckSettingForLeadingWhitespace(id)
@@ -354,6 +349,11 @@ Function OnMCMSettingChange(String asModName, String id)
 		ASS_Skin.SettingChange(id)
 		ASS_Face.SettingChange(id)
 		ASS_Player.SettingChange(id)
+		ASS_Retribution.SettingChange(id)
+		ASS_HitSquad.SettingChange(id)
+		ASS_Theft.SettingChange(id)
+		ASS_Ending.SettingChange(id)
+		ASS_Overseer.SettingChange(id)
 	EndIf
 EndFunction
 
@@ -422,7 +422,7 @@ Function OnAnimation(AAF:AAF_API akSender, Var[] akArgs, Bool abStart, String ab
 	EndIf
 EndFunction
 
-; ======================================== UTILITY
+; ======================================== AFFECT
 
 Bool Function SameAlways(Int f, Bool abArea)
 	String sPage
@@ -475,7 +475,15 @@ Bool Function SkipSex(Bool abArea, Bool abSex, Bool abRape, Bool abHug, Bool abK
 	Return abSex && ((!abRape && RapeOnly(abArea)) || (abHug && IgnoreHug(abArea)) || (abKiss && IgnoreKiss(abArea)) || abPose)
 EndFunction
 
-Function AffectActor(Actor akActor, Bool abRelocate = true, Bool abTheft = true, Bool abOverseer = true, Bool abDismiss = true, Bool abReward = true)
+Bool Function GetFeature(GlobalVariable gv)
+	Return gv.GetValue() as Bool
+EndFunction
+
+Function AffectActor(Actor akActor)
+	AffectActorBase(akActor, GetFeature(AssimilationRelocate), GetFeature(AssimilationTheft), GetFeature(AssimilationOverseer), GetFeature(AssimilationDismiss), GetFeature(AssimilationReward))
+EndFunction
+
+Function AffectActorBase(Actor akActor, Bool abRelocate = true, Bool abTheft = true, Bool abOverseer = true, Bool abDismiss = true, Bool abReward = true)
 	If ASS_Util.CheckDebug(akActor == None, "Main: Skip affect as no Actor") || ASS_Util.CheckDebug(bAffectLock, "Main: Skip affect as one already running")
 		Return
 	EndIf
@@ -572,7 +580,7 @@ Function AffectActor(Actor akActor, Bool abRelocate = true, Bool abTheft = true,
 			If ASS_Util.ChancePasses("iApparel:Areas")
 				ASS_Apparel.AffectFaction(iFaction, akActor)
 			Else
-				ASS_Util.Debug("Main: Skin chance setting iApparel:Areas failed")
+				ASS_Util.Debug("Main: Apparel chance setting iApparel:Areas failed")
 			EndIf
 		Else
 			ASS_Util.Debug("Main: Areas faction chance setting failed")
@@ -633,6 +641,7 @@ Bool Function SkipKeyword(Keyword akKeyword, Keyword[] akSkipped = None)
 EndFunction
 
 Function RemoveKeywords(Actor akActor, Keyword[] akSkipped = None)
+	ASS_Util.Debug("Main: Removing keywords")
 	Int i = 0
 	While i < Assimilation_Keywords.GetSize()
 		Keyword k = Assimilation_Keywords.GetAt(i) as Keyword
@@ -642,7 +651,7 @@ Function RemoveKeywords(Actor akActor, Keyword[] akSkipped = None)
 EndFunction
 
 Function StartAnimation(Actor[] akActors, Int aiType, Int aiDuration, Int aiFurnitureRadius, Bool abUseFurniture)
-	If ASS_Util.CheckDebug(akActors == None, "Main: Skip Animation as no Actors") || ASS_Util.CheckDebug(!bEnableSex, "Main: Skip Animation as it was disabled")
+	If ASS_Util.CheckDebug(!akActors || akActors.Length < 1, "Main: Skip Animation as no Actors")
 		Return
 	EndIf
 	If AssimilationBehaviorQuest.IsRunning()
@@ -737,7 +746,7 @@ Function StartFadeAffect(Actor[] akActors, Int aiType)
 	Bool bNotPlayer = akActors.Find(PlayerRef) < 0
 
 	String s = "Main: Skip Fade Affect as "
-	If ASS_Util.CheckDebug(!bEnable, s + "the mod is disabled") || ASS_Util.CheckDebug(!bEnableSex, s + "it was disabled") || ASS_Util.CheckDebug(bTooFew, s + "too few actors") || ASS_Util.CheckDebug(bNotPlayer, s + "not with player")
+	If ASS_Util.CheckDebug(bTooFew, s + "too few actors") || ASS_Util.CheckDebug(bNotPlayer, s + "not with player")
 		Return
 	EndIf
 
@@ -766,17 +775,11 @@ Function StartAffect(Actor akActor, Bool abPlease, Bool abKiss, Bool abHug, Bool
 	ASS_Util.ActorKeyword(akActor, AssimilationPartner)
 	ASS_Util.ActorKeyword(akActor, AssimilationSex)
 	If abMasturbation || akActor == Game.GetPlayer()
-		Bool bRelocate = AssimilationRelocate.GetValue() as Bool
-		Bool bTheft = AssimilationTheft.GetValue() as Bool
-		Bool bOverseer = AssimilationOverseer.GetValue() as Bool
-		Bool bDismiss = AssimilationDismiss.GetValue() as Bool
-		Bool bReward = AssimilationReward.GetValue() as Bool
 		ASS_Util.ConditionalActorKeyword(abMasturbation, akActor, AssimilationMasturbation)
-		AffectActor(akActor, bRelocate, bTheft, bOverseer, bDismiss, bReward)
+		AffectActor(akActor)
+		ASS_Util.ActorKeyword(akActor, AssimilationHelp, true)
 		RemoveKeywords(akActor)
 	Else
-		ASS_Util.ActorKeyword(akActor, AssimilationPartner)
-		ASS_Util.ActorKeyword(akActor, AssimilationSex)
 		ASS_Util.ConditionalActorKeyword(abPlease, akActor, AssimilationPlease)
 		ASS_Util.ConditionalActorKeyword(abKiss, akActor, AssimilationKiss)
 		ASS_Util.ConditionalActorKeyword(abHug, akActor, AssimilationHug)
@@ -790,183 +793,4 @@ Function StartAffect(Actor akActor, Bool abPlease, Bool abKiss, Bool abHug, Bool
 			AssimilationBehaviorQuest.Start()
 		EndIf
 	EndIf
-EndFunction
-
-; ======================================== MCM
-
-Function ResetToggle()
-	ASS_Hotkeys.DisableHelmetToggle()
-	ASS_Hotkeys.DisableGasMaskToggle()
-	ASS_Player.ClearAllGear()
-EndFunction
-
-Function AffectHair()
-	ASS_Hair.AffectFaction(ASS_Util.RandomFaction(), None)
-EndFunction
-
-Function AffectApparel()
-	ASS_Apparel.AffectFaction(ASS_Util.RandomFaction(), None)
-EndFunction
-
-Function AffectBody()
-	ASS_Body.AffectFaction(ASS_Util.RandomFaction(), None)
-EndFunction
-
-Function AffectSkin()
-	ASS_Skin.AffectFaction(ASS_Util.RandomFaction(), None)
-EndFunction
-
-Function AffectFace()
-	ASS_Face.AffectFaction(ASS_Util.RandomFaction(), None)
-EndFunction
-
-Function QuestCheck(Quest q, String n)
-	String s = ""
-	If !q.IsRunning()
-		s = " Not"
-	EndIf
-	ASS_Util.Note(n + s + " Running Stage:" + q.GetStage())
-EndFunction
-
-Function QuestStart(Quest q, String n)
-	ASS_Util.Note("Forcing " + n + " Reset/Start")
-	q.Reset()
-	q.Start()
-EndFunction
-
-Function QuestStop(Quest q, String n)
-	If q.IsRunning()
-		ASS_Util.Note("Forcing " + n + " Stop")
-		q.Stop()
-	EndIf
-EndFunction
-
-Function CheckRunning()
-	QuestCheck(AssimilationMainQuest, "Main")
-EndFunction
-
-Function CheckTalk()
-	QuestCheck(AssimilationTalkQuest, "Talk")
-EndFunction
-
-Function CheckBehaviors()
-	QuestCheck(AssimilationBehaviorQuest, "Behavior")
-EndFunction
-
-Function CheckEndings()
-	QuestCheck(AssimilationEndingQuest, "Ending")
-EndFunction
-
-Function CheckOverseer()
-	QuestCheck(AssimilationOverseerQuest, "Overseer")
-EndFunction
-
-Function CheckTheft()
-	QuestCheck(AssimilationTheftQuest, "Theft")
-EndFunction
-
-Function CheckAssimilated()
-	If AssimilationQuest.IsRunning()
-		Faction kFaction = ASS_Faction.GetAssimilatedFaction()
-		String sFaction = "None"
-		If kFaction != None
-			sFaction = kFaction.GetName()
-		EndIf
-		Actor a = ASS_Assimilation.GetActorRef()
-		String s = "None"
-		If a != None
-			s = a.GetDisplayName()
-		EndIf
- 		ASS_Util.Note("Assimilated Faction:" + sFaction + "(" + ASS_Faction.GetAssimilatedFactionEnum() + ") Payback:" + ASS_Assimilation.GetPaybackCount() + "/" + ASS_Assimilation.GetPaybackNeeded() + " Rep:" + ASS_Faction.GetAssimilatedRep() + " [" + AssimilationState.GetValue() + "," + AssimilationQuest.GetStage() + "," + s + "]")
-	Else
-		ASS_Util.Note("Not Assimilated")
-	EndIf
-EndFunction
-
-Function FinishTalk()
-	QuestStop(AssimilationTalkQuest, "Talk")
-EndFunction
-
-Function FinishBehaviors()
-	QuestStop(AssimilationBehaviorQuest, "Behavior")
-EndFunction
-
-Function FinishEndings()
-	QuestStop(AssimilationEndingQuest, "Ending")
-EndFunction
-
-Function FinishOverseer()
-	QuestStop(AssimilationOverseerQuest, "Overseer")
-EndFunction
-
-Function Unassimilate()
-	If AssimilationQuest.IsRunning()
-		ASS_Assimilation.Finish()
-		AssimilationQuest.Stop()
-	EndIf
-EndFunction
-
-Function ClearResetableZones()
-	Int n = Assimilation_ResetableZoneList.GetSize()
-	ASS_Util.Debug("Main: Re-allowing " + n + " location zones to reset")
-	Int i = 0
-	While i < n
-		EncounterZone kZone = Assimilation_ResetableZoneList.GetAt(i) as EncounterZone
-		kZone.SetNeverResetable(false)
-		Location kLocation = kZone.GetLocation()
-		ASS_Util.Debug("Main: Re-allowing Location:" + kLocation.GetName() + " Zone:" + kZone.GetName() + " to reset")
-		i += 1
-	EndWhile
-	Assimilation_ResetableZoneList.Revert()
-EndFunction
-
-Function ClearDoctors()
-	ASS_Talk.ClearAllDoctors()
-EndFunction
-
-Function StopAllHelpQuests()
-	ASS_Talk.StopAllHelpQuests()
-EndFunction
-
-Function ResetRep()
-	ASS_Faction.ResetAssimilatedRep()
-EndFunction
-
-Function CheckGift()
-	Actor a = ASS_Gift.GetActorRef()
-	String sName = "None"
-	If a != None
-		sName = a.GetDisplayName()
-	EndIf
-	QuestCheck(AssimilationGiftQuest, "Gift Quest Actor:" + sName)
-EndFunction
-
-Function CheckCompanion01()
-	Actor a = ASS_Companion01.GetActorRef()
-	String s = "None"
-	If a != None
-		s = a.GetDisplayName()
-	EndIf
-	QuestCheck(AssimilationCompanion01Quest, "Companions 01 Quest Actor:" + s + " Stage:" + AssimilationCompanion01Quest.GetStage())
-EndFunction
-
-Function FinishCompanion01()
-	QuestStop(AssimilationCompanion01Quest, "Companions 01")
-EndFunction
-
-Function CheckCompanion02()
-	Actor kActor = ASS_Companion02.GetActorRef()
-	String s = "None"
-	If kActor != None
-		s = kActor.GetDisplayName()
-	EndIf
-	QuestCheck(AssimilationCompanion02Quest, "Companions 02 Quest Actor:" + s + " Stage:" + AssimilationCompanion02Quest.GetStage())
-EndFunction
-
-Function FinishCompanion02()
-	QuestStop(AssimilationCompanion02Quest, "Companions 02")
-EndFunction
-
-Function UnlockStolenGear()
-	ASS_Theft.UnlockStolenGear(PlayerRef)
 EndFunction

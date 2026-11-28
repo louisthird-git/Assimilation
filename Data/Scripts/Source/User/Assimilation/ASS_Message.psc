@@ -55,7 +55,7 @@ Function ShowFadeMessage(Int aiMessage)
 EndFunction
 
 Int Function MapRomanceTypeToMessage(Int aiType)
-	If !ASS_Util.BoolSetting("bRomanceNotifications:General") || aiType < 0 || aiType > romanceMessages.Length
+	If !ASS_Util.BoolSetting("bRomanceNotifications:General") || aiType < 0 || aiType >= romanceMessages.Length
 		Return 174  ; Default message: That was great!
 	EndIf
 	Return romanceMessages[aiType]
@@ -77,7 +77,7 @@ Int Function GetPaybackDiff()
 	Return d
 EndFunction
 
-Function ShowPlayerInfoMessage()
+Function ShowAssimilationInfoMessage()
 	If AssimilationQuest.IsRunning()
 		Show(189, GetPaybackDiff(), AssimilationInfoRepCurrent.GetValue(), AssimilationInfoRepFactionKilledTotal.GetValue(), AssimilationInfoRepNonFactionKilledTotal.GetValue(), AssimilationInfoFactionInitialTotal.GetValue(), AssimilationInfoFactionRepeatSameTotal.GetValue(), AssimilationInfoFactionRepeatDifferentTotal.GetValue(), AssimilationInfoTheftInitialTotal.GetValue(), AssimilationInfoTheftRepeatTotal.GetValue())
 	Else

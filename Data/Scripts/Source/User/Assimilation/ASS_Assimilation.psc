@@ -22,6 +22,7 @@ Group ModScripts
 	Assimilation:ASS_Talk Property ASS_Talk Auto Const Mandatory
 	Assimilation:ASS_API Property ASS_API Auto Const Mandatory
 	Assimilation:ASS_Greeting Property ASS_Greeting Auto Const Mandatory
+	Assimilation:ASS_Retribution Property ASS_Retribution Auto Const Mandatory
 EndGroup
 
 Group GameAssets
@@ -41,6 +42,7 @@ Group ModAssets
 	Scene Property AssimilationForceGreetScene Auto Const Mandatory
 	Keyword Property AssimilationPartner Auto Const Mandatory
 
+	GlobalVariable Property AssimilationInfoFaction Auto Const Mandatory
 	GlobalVariable Property AssimilationState Auto Const Mandatory
 		{Assimilation Quest state since certain Stages are repeatable and avoids GetStage giving highest}
 	GlobalVariable Property AssimilationPaybackCount Auto Const Mandatory
@@ -59,17 +61,17 @@ Group ModAssets
 		{faction number that the player is assimilated into if zero or greater}
 
 	Int Property StartingStage Auto Const Mandatory
-		{the quest starting stage}
+		{quest starting stage}
 	Int Property FinishedStage Auto Const Mandatory
-		{the quest stage where the assimilation is finished}
+		{quest finished stage}
 	Int Property CompletedStage Auto Const Mandatory
-		{the quest was completed successfully}
+		{quest was completed successfully}
 	Int Property FailedStage Auto Const Mandatory
-		{the quest was failed}
+		{quest was failed}
 	Int Property AssimilatedStage Auto Const Mandatory
-		{the assimilated quest stage}
+		{quest assimilated stage}
 	Int[] Property BusyStages Auto Const Mandatory
-		{the stages where quest is busy}
+		{stages where quest is busy}
 
 	Int Property TooFarDistance Auto Const Mandatory
 		{the furthest distance where the actor is too far}
@@ -159,7 +161,7 @@ EndFunction
 
 Function SetAssimilationInfo(AssimilationInfo i)
 	kAssimilationInfo = i
-	If i.pActor != None
+	If i && i.pActor != None
 		SetActorRef(i.pActor)
 		i.pActor.EvaluatePackage(true)
 	EndIf
@@ -184,15 +186,15 @@ EndFunction
 
 Actor Function GetAssimilator()
 	Actor a = Alias_AssimilatorRef.GetActorRef()
-	If a == None
+	If !a
 		a = GetSavedAssimilator()
 	EndIf
 	Return a
 EndFunction
 
 Actor Function SetAssimilator(Actor a)
+	SetSavedAssimilator(a)
 	If a
-		SetSavedAssimilator(a)
 		Alias_AssimilatorRef.ForceRefTo(a)
 		a.EvaluatePackage(true)
 	EndIf
@@ -200,7 +202,7 @@ Actor Function SetAssimilator(Actor a)
 EndFunction
 
 Function ClearActorRef()
-	SetSavedAssimilator(None)
+	SetAssimilator(None)
 EndFunction
 
 Actor Function SetActorRef(Actor a)
@@ -220,13 +222,12 @@ EndFunction
 
 Bool Function IsValidActor()
 	Actor a = GetAssimilator()
-	If a == None
+	If !a
 		ASS_Util.DetailedDebug(GetName() + ": IsValidActor Actor is none")
 		Return false
 	EndIf
 	ASS_Util.DetailedDebug(GetName() + ": Checking IsValid Actor" + a + " Dead:" + a.IsDead() + " Distance:" + a.GetDistance(PlayerRef) + " TooFarDistance:" + TooFarDistance)
 	If a.IsDead() || a.GetDistance(PlayerRef) >= TooFarDistance
-		ClearActorRef()
 		Return false
 	EndIf
 	Return true
@@ -234,6 +235,10 @@ EndFunction
 
 Function StopCombat()
 	ASS_Util.StopCombat(GetAssimilator())
+EndFunction
+
+Function RemoveKeywords()
+	ASS_Util.ActorKeyword(GetAssimilator(), AssimilationPartner, true)
 EndFunction
 
 ; ============================== EVENTS
@@ -284,6 +289,7 @@ EndEvent
 
 Event OnQuestInit()
 	ASS_Util.DetailedDebug(GetName() + ": Init")
+	ReadSettings()
 	RegisterForRemoteEvent(PlayerRef, "OnPlayerLoadGame")
 	RegisterForRemoteEvent(PlayerRef, "OnCombatStateChanged")
 	RegisterForRemoteEvent(PlayerRef, "OnLocationChange")
@@ -299,6 +305,7 @@ Event OnQuestShutdown()
 	UnregisterForRemoteEvent(PlayerRef, "OnLocationChange")
 	UnregisterForRemoteEvent(PlayerRef, "OnCombatStateChanged")
 	UnregisterForRemoteEvent(PlayerRef, "OnPlayerLoadGame")
+	RemoveKeywords()
 EndEvent
 
 Event OnReset()
@@ -310,20 +317,22 @@ Event OnStageSet(int auiStageID, int auiItemID)
 EndEvent
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
-	SettingChange("bClearedWorkshopLocationReset:Assimilation")
-	SettingChange("fRepSearchRadius:Assimilation")
+	ReadSettings()
 	ClearMemberAliases()
 	FillMemberAliases()
 	ASS_AssimilationCompanion.CheckCompanions()
-	StartReminderNow()
+	StartReminder(GetReminder())
 	EventCheck()
 EndEvent
 
+Function ReadSettings()
+	bClearedWorkshopLocationReset = ASS_Util.BoolSetting("bClearedWorkshopLocationReset:Assimilation")
+	fSearchRadius = ASS_Util.FloatSetting("fRepSearchRadius:Assimilation")
+EndFunction
+
 Function SettingChange(String id)
-	If id == "bClearedWorkshopLocationReset:Assimilation"
-		bClearedWorkshopLocationReset = ASS_Util.BoolSetting(id)
-	ElseIf id == "fRepSearchRadius:Assimilation"
-		fSearchRadius = ASS_Util.FloatSetting(id)
+	If id == "bClearedWorkshopLocationReset:Assimilation" || id == "fRepSearchRadius:Assimilation"
+		ReadSettings()
 	ElseIf id == "iAssimilationReminder:Assimilation"
 		StartReminder(GetReminder())
 	EndIf
@@ -369,12 +378,12 @@ EndEvent
 
 ; ============================= ASSIMILATION
 
-Int Function GetAssimilationState()
-	Return AssimilationState.GetValue() as Int
-EndFunction
-
 Int Function GetAssimilatedFactionEnum()
 	Return ASS_Faction.GetAssimilatedFactionEnum()
+EndFunction
+
+Int Function GetAssimilationState()
+	Return AssimilationState.GetValue() as Int
 EndFunction
 
 Bool Function IsAssimilating()
@@ -402,6 +411,8 @@ Function CleanupDialog(Int aiState = -1)
 	EndIf
 	If IsValidActor()
 		Return
+	Else
+		ClearActorRef()
 	EndIf
 	bCleanup = true
 	If aiState == StartingStage
@@ -423,7 +434,7 @@ EndFunction
 Function Initial()
 	Actor a = kAssimilationInfo.pActor
 	Int iFaction = kAssimilationInfo.pFaction
-	String f = "Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ")"
+	String f = "Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ") Actor:" + a
 	If ASS_Util.InvalidFaction(iFaction, "Initial")
 		ASS_Util.Log(GetName() + ": ERROR: Unable to start for invalid " + f)
 		DoneQuest.Start()
@@ -445,14 +456,14 @@ Function Initial()
 	AddToFactions(iFaction)
 	ASS_Faction.IncAssimilations(iFaction)
 	StopCombat()
-	StartTheft(iFaction, TheftPasses, true)
+	StartTheft(a, iFaction, TheftPasses, true)
 	StartOverseer(OverseerPasses)
 	SaveFactionRelations(iFaction, d)
 	ChangeFactionRelations(iFaction, d)
 	Common()
 	WaitForQuests()
 	Relocate(kNewFaction, iFaction)
-	BehaviorQuest.Stop()
+	ASS_Retribution.DismissHitSquad(iFaction)
 	ASS_Perk.EnablePerk(iFaction)
 	ASS_API.SIAE(iFaction, a)
 EndFunction
@@ -468,12 +479,12 @@ Function DismissCompanions()
 	EndIf
 EndFunction
 
-Function StartTheft(Int aiFaction, Bool abPass, Bool abInitial = false)
+Function StartTheft(Actor a, Int aiFaction, Bool abPass, Bool abInitial = false)
 	If kAssimilationInfo.pTheft && abPass
 		If !TheftQuest.IsRunning()
 			TheftQuest.Start()
 		Else
-			ASS_Theft.StealRepeat(aiFaction, abInitial)
+			ASS_Theft.StealRepeat(a, aiFaction, abInitial)
 		EndIf
 	EndIf
 EndFunction
@@ -537,7 +548,7 @@ EndFunction
 
 Function Common()
 	InitializePayback()
-	StartReminderNow()
+	StartReminder(GetReminder())
 	ClearMemberAliases()
 	Reward()
 EndFunction
@@ -547,7 +558,7 @@ Function Repeat()
 	Int iFaction = kAssimilationInfo.pFaction
 	String sName = ASS_Enum.GetFactionName(iFaction)
 	If ASS_Util.InvalidFaction(iFaction, "Repeat")
-		ASS_Util.Log(GetName() + ": ERROR: Unable to repeat for invalid Faction:" + sName + "(" + iFaction + ")")
+		ASS_Util.Log(GetName() + ": ERROR: Unable to repeat for invalid Faction:" + sName + "(" + iFaction + ") Actor:" + a)
 		Return
 	EndIf
 
@@ -556,10 +567,10 @@ Function Repeat()
 	Int iAssimilatedFaction = GetAssimilatedFactionEnum()
 	String sAssimilatedName = ASS_Enum.GetFactionName(iAssimilatedFaction)
 	If iAssimilatedFaction == iFaction
-		SetActorRef(kAssimilationInfo.pActor)
-		ASS_Util.Debug(GetName() + ": Repeat same Faction:" + sName + "(" + iFaction + ") Actor:" + kAssimilationInfo.pActor)
+		SetActorRef(a)
+		ASS_Util.Debug(GetName() + ": Repeat same Faction:" + sName + "(" + iFaction + ") Actor:" + a)
 		ASS_Faction.IncRepeatSame(iAssimilatedFaction)
-		Bool bRepPayback = RepRepeat(kAssimilationInfo, iAssimilatedFaction, true)
+		Bool bRepPayback = RepRepeat(kAssimilationInfo, true)
 		Bool bPayback = UpdatePayback(kAssimilationInfo)
 		If bRepPayback || bPayback
 			FinishAssimilationWithDelay(iAssimilatedFaction, sAssimilatedName)
@@ -567,17 +578,17 @@ Function Repeat()
 			Reward()
 		EndIf
 	Else
-		ASS_Util.Debug(GetName() + ": Repeat different Faction:" + sName + "(" + iFaction + ")" + " from current Faction:" + sAssimilatedName + "(" + iAssimilatedFaction + ")")
+		ASS_Util.Debug(GetName() + ": Repeat different Faction:" + sName + "(" + iFaction + ")" + " from current Faction:" + sAssimilatedName + "(" + iAssimilatedFaction + ") Actor:" + a)
 		ASS_Faction.IncRepeatDifferent(iAssimilatedFaction)
 		Bool bKickOut = ASS_Util.ChancePasses("iKickOutChance:Assimilation")
-		Bool bRepPayback = RepRepeat(kAssimilationInfo, iAssimilatedFaction, false)
+		Bool bRepPayback = RepRepeat(kAssimilationInfo, false)
 		Bool bTheft = ASS_Util.TheftFactionChancePasses(iFaction, false)
 		If bKickOut
 			FinishAssimilationKickedOut(iAssimilatedFaction, sAssimilatedName, iFaction, sName)
 		ElseIf bRepPayback
 			FinishAssimilationWithDelay(iAssimilatedFaction, sAssimilatedName)
 		Else
-			StartTheft(iFaction, bTheft)
+			StartTheft(a, iFaction, bTheft)
 		EndIf
 	EndIf
 
@@ -585,7 +596,7 @@ Function Repeat()
 EndFunction
 
 Function PreFinish()
-	Actor a = Alias_AssimilatorRef.GetActorRef()
+	Actor a = GetAssimilator()
 	Int iFaction = GetAssimilatedFactionEnum()
 	ASS_API.SFAB(iFaction, a)
 	ASS_Util.Debug(GetName() + ": Leaving Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ") Actor:" + a)
@@ -602,7 +613,7 @@ Function PreFinish()
 EndFunction
 
 Function Finish(Bool bPreFinish = true)
-	Actor a = Alias_AssimilatorRef.GetActorRef()
+	Actor a = GetAssimilator()
 	Int iFaction = GetAssimilatedFactionEnum()
 	If bPreFinish
 		PreFinish()
@@ -614,7 +625,6 @@ Function Finish(Bool bPreFinish = true)
 	RemoveFromFactions(iFaction)
 	UnlockStolenGear()
 	OverseerQuest.Stop()
-	BehaviorQuest.Stop()
 	DoneQuest.Start()
 	ASS_API.SFAE(iFaction, a)
 EndFunction
@@ -636,15 +646,10 @@ Int Function GetReminder()
 	Return Math.Max(0, ASS_Util.IntSetting("iAssimilationReminder:Assimilation")) as Int
 EndFunction
 
-Function StartReminderNow()
-	StartTimerGameTime(0.0, iAssimilationReminderTimerId)
-EndFunction
-
 Function StartReminder(Int i)
+	CancelTimerGameTime(iAssimilationReminderTimerId)
 	If i > 0
 		StartTimerGameTime(i, iAssimilationReminderTimerId)
-	Else
-		CancelTimerGameTime(iAssimilationReminderTimerId)
 	EndIf
 EndFunction
 
@@ -655,8 +660,10 @@ Function PacificationWait()
 EndFunction
 
 Function FinishAssimilationWithDelay(Int aiFaction, String asName)
-	ASS_Util.Debug(GetName() + ": Leaving with delay Faction:" + asName + "(" + aiFaction + ")")
-	SetStage(FinishedStage)
+	If GetStage() < FinishedStage
+		ASS_Util.Debug(GetName() + ": Leaving with delay Faction:" + asName + "(" + aiFaction + ")")
+		SetStage(FinishedStage)
+	EndIf
 EndFunction
 
 Function FinishAssimilationImmediately()
@@ -708,6 +715,7 @@ Bool Function SaveFactionRelations(Int aiFaction, Int aiDifficulty = 0)
 
 	Int i = 0
 	Int n = kEnemies.GetSize()
+	Int b = Math.Max(10, n / 10) as Int
 	kFactionRelations = new FactionRelation[n]
 	ASS_Util.Debug(s + "Saving " + n + " faction relations")
 	While i < n
@@ -718,6 +726,9 @@ Bool Function SaveFactionRelations(Int aiFaction, Int aiDifficulty = 0)
 		kFactionRelations[i] = NewFactionRelation(f, reaction, enemy, expelled)
 		ASS_Util.DetailedDebug(s + "Save #" + (i+1) + " " + f + " Name:" + f.GetName() + " Reaction:" + ASS_Util.GetFactionReactionString(reaction) + " Enemy:" + ASS_Util.GetShortBool(enemy) + " Expelled:" + ASS_Util.GetShortBool(expelled))
 		ASS_Message.Progress(210, i+1, n)
+		If i > 0 && (i % b) == 0
+			Utility.Wait(0.0)
+		EndIf
 		i += 1
 	EndWhile
 
@@ -744,6 +755,7 @@ Bool Function ChangeFactionRelations(Int aiFaction, Int aiDifficulty = 0)
 
 	Int i = 0
 	Int n = kEnemies.GetSize()
+	Int b = Math.Max(10, n / 10) as Int
 	ASS_Util.Debug(s + "Changing " + n + " faction relations")
 	While i < n
 		Faction f = kEnemies.GetAt(i) as Faction
@@ -760,6 +772,9 @@ Bool Function ChangeFactionRelations(Int aiFaction, Int aiDifficulty = 0)
 
 		ASS_Util.DetailedDebug(s + "Change #" + (i+1) + " " + f + " Name:" + f.GetName() + " Reaction:" + ASS_Util.GetFactionReactionString(reaction) + " Enemy:" + ASS_Util.GetShortBool(enemy) + " Expelled:" + ASS_Util.GetShortBool(expelled))
 		ASS_Message.Progress(211, i+1, n)
+		If i > 0 && (i % b) == 0
+			Utility.Wait(0.0)
+		EndIf
 		i += 1
 	EndWhile
 
@@ -775,6 +790,7 @@ Bool Function RestoreFactionRelations()
 
 	Int i = 0
 	Int n = kFactionRelations.Length
+	Int b = Math.Max(10, n / 10) as Int
 	ASS_Util.Debug(s + "Restoring " + n + " faction relations")
 	While i < n
 		FactionRelation relation = kFactionRelations[i]
@@ -810,6 +826,9 @@ Bool Function RestoreFactionRelations()
 
 		ASS_Util.DetailedDebug(s + "Restore #" + (i+1) + " " + f + " Name:" + f.GetName() + " Reaction:" + ASS_Util.GetFactionReactionString(reaction) + " Enemy:" + ASS_Util.GetShortBool(enemy) + " Expelled:" + ASS_Util.GetShortBool(expelled))
 		ASS_Message.Progress(212, i+1, n)
+		If i > 0 && (i % b) == 0
+			Utility.Wait(0.0)
+		EndIf
 		i += 1
 	EndWhile
 	kFactionRelations = None
@@ -818,10 +837,12 @@ Bool Function RestoreFactionRelations()
 EndFunction
 
 Bool Function RemoveFromFactions(Int aiFaction)
+	AssimilationInfoFaction.SetValue(0.0)
 	Return ChangeFactions(aiFaction, true)
 EndFunction
 
 Bool Function AddToFactions(Int aiFaction)
+	AssimilationInfoFaction.SetValue(aiFaction)
 	Return ChangeFactions(aiFaction, false)
 EndFunction
 
@@ -845,8 +866,9 @@ Bool Function ChangeFactions(Int aiFaction, Bool abLeave)
 	EndIf
 
 	ASS_Util.Debug(s + m + " " + kFriends.GetSize() + " factions for " + sf)
+	Int n = kFriends.GetSize()
 	Int i = 0
-	While i < kFriends.GetSize()
+	While i < n
 		Faction f = kFriends.GetAt(i) as Faction
 		ASS_Util.DetailedDebug(s + m + " #" + (i+1) + " " + f + " Name:" + f.GetName())
 		If abLeave
@@ -925,17 +947,18 @@ Bool Function UpdatePayback(AssimilationInfo info)
 	String s = GetName() + ": Payback "
 	String t = " chance failed"
 	String x = ":Assimilation"
+	String p = "iPayback"
 
 	If FinishingAssimilation()
 		ASS_Util.Debug(s + "Assimilation is finishing")
 		Return false
-	ElseIf info.pSex && (info.pPose || (info.pRape && !ASS_Util.ChancePasses("iPaybackRape" + x)) || (info.pHugging && !ASS_Util.ChancePasses("iPaybackHug" + x)) || (info.pKissing && !ASS_Util.ChancePasses("iPaybackKiss" + x)) || (info.pProstitution && !ASS_Util.ChancePasses("iPaybackProstitution" + x)) || !ASS_Util.ChancePasses("iPaybackSex" + x))
+	ElseIf info.pSex && (info.pPose || (info.pRape && !ASS_Util.ChancePasses(p + "Rape" + x)) || (info.pHugging && !ASS_Util.ChancePasses(p + "Hug" + x)) || (info.pKissing && !ASS_Util.ChancePasses(p + "Kiss" + x)) || (info.pProstitution && !ASS_Util.ChancePasses(p + "Prostitution" + x)) || !ASS_Util.ChancePasses(p + "Sex" + x))
 		ASS_Util.Debug(s + "Sex" + t)
 		Return false
-	ElseIf info.pHelping && !ASS_Util.ChancePasses("iPaybackHelp" + x)
+	ElseIf info.pHelping && !ASS_Util.ChancePasses(p + "Help" + x)
 		ASS_Util.Debug(s + "Help" + t)
 		Return false
-	ElseIf info.pCombat && !ASS_Util.ChancePasses("iPaybackCombat" + x)
+	ElseIf info.pCombat && !ASS_Util.ChancePasses(p + "Combat" + x)
 		ASS_Util.Debug(s + "Combat" + t)
 		Return false
 	EndIf
@@ -950,7 +973,9 @@ Bool Function ApplyPayback(Int x = 1)
 	c = Math.Max(0, Math.Min(n, c + x)) as Int
 	SetPaybackCount(c, true)
 	Int d2 = GetPaybackDiff()
-	ASS_API.SPC(d1, d2)
+	If d1 != d2
+		ASS_API.SPC(d1, d2)
+	EndIf
 
 	If ASS_Util.IntSetting("bPaybackMessage:Assimilation")
 		If d2 <= 0
@@ -967,26 +992,19 @@ EndFunction
 
 ; ============================== REPUTATION
 
-Function RepCombat(Int aiFaction, Bool abIsInFaction, Float afNewRep)
-	If !ASS_Util.InvalidFaction(aiFaction, "RepCombat")
-		If abIsInFaction
-			ASS_Message.Show(9, afNewRep)
-		Else
-			ASS_Message.Show(10, afNewRep)
-		EndIf
+Function RepCombat(Bool abIsInFaction, Float afNewRep)
+	If abIsInFaction
+		ASS_Message.Show(9, afNewRep)
+	Else
+		ASS_Message.Show(10, afNewRep)
 	EndIf
 EndFunction
 
-Bool Function RepRepeat(AssimilationInfo info, Int aiFaction, Bool abIsInFaction)
-	If ASS_Util.InvalidFaction(aiFaction, "RepRepeat")
-		Return false
+Bool Function RepRepeat(AssimilationInfo info, Bool abIsInFaction)
+	If info.pSex
+		ASS_Faction.UpdateRepSex(abIsInFaction, false)
 	EndIf
-	If info.pHelping
-		ASS_Faction.UpdateRepHelp(true)
-	ElseIf info.pSex
-		ASS_Faction.UpdateRepSex(abIsInFaction)
-	EndIf
-	Return ASS_Util.BoolSetting("bRepMaxPayback:Assimilation") && ASS_Faction.IsMaxRep(aiFaction) && IsValidActor() && (!ASS_Util.BoolSetting("bRepHelpFinish:Assimilation") || !ASS_Talk.AnyHelpQuestsRunning())
+	Return ASS_Faction.CheckAssimilationCompletion(false)
 EndFunction
 
 Bool Function RepFinish(Bool abKickout)
@@ -1011,8 +1029,9 @@ Function FillMemberAliases()
 	EndIf
 
 	Int iFaction = GetAssimilatedFactionEnum()
+	Int n = Assimilation_SearchKeywordList.GetSize()
 	Int i = 0
-	While i < Assimilation_SearchKeywordList.GetSize()
+	While i < n
 		ObjectReference[] kActors = PlayerRef.FindAllReferencesWithKeyword(Assimilation_SearchKeywordList.GetAt(i), fSearchRadius)
 		Int iPlayerIndex = kActors.Find(PlayerRef as Actor)
 		If iPlayerIndex >= 0
@@ -1066,4 +1085,8 @@ EndFunction
 Function CancelFillMemberAliasesTimer()
 	fFillMemberAliasRefreshTime = -1.0
 	CancelTimer(iFillMemberAliasTimerId)
+EndFunction
+
+Function HarrassPlayer(Int aiType, Actor akActor)
+	ASS_Retribution.HarrassPlayer(aiType, akActor)
 EndFunction

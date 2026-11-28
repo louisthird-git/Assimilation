@@ -1,4 +1,5 @@
 Scriptname Assimilation:ASS_Greeting extends Quest
+	{This script is attached to quests to help initiate the initial force greeting by the scene dialogue partner NPC}
 
 Group ModScripts
 	Assimilation:ASS_API Property ASS_API Auto Const Mandatory
@@ -175,18 +176,22 @@ Function EvaluatePackage(Actor kActor)
 	; After evaluation diagnostics
 	Package newPackage = kActor.GetCurrentPackage()
 	Debug(GetName() + ": Current package AFTER evaluate: " + newPackage)
-	Debug(GetName() + ": AI state after eval - AIEnabled=" + kActor.IsAIEnabled() + " | ScenePlaying=" + GreetingScene.IsPlaying())
+	If GreetingScene
+		Debug(GetName() + ": AI state after eval - AIEnabled=" + kActor.IsAIEnabled() + " ScenePlaying=" + GreetingScene.IsPlaying())
+	Else
+		Debug(GetName() + ": WARNING: AI state after eval - AIEnabled=" + kActor.IsAIEnabled() + " ScenePlaying=None!")
+	EndIf
 	Debug(GetName() + ": Dialogue target: " + Game.GetPlayer().GetDialogueTarget())
 
 	; force small AI reset if still idle
-	If newPackage == currentPackage && !GreetingScene.IsPlaying()
+	If newPackage == currentPackage && GreetingScene && !GreetingScene.IsPlaying()
 		Debug(GetName() + ": Package unchanged after evaluate, forcing small AI reset")
 		kActor.SetRestrained(True)
 		Utility.Wait(0.1)
 		kActor.SetRestrained(False)
 	EndIf
 
-	If !GreetingScene.IsPlaying() && Game.GetPlayer().GetDistance(kActor) <= ForceGreetDistance
+	If GreetingScene && !GreetingScene.IsPlaying() && Game.GetPlayer().GetDistance(kActor) <= ForceGreetDistance
 		GreetingScene.ForceStart()
 	EndIf
 EndFunction

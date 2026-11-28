@@ -28,6 +28,10 @@ Bool Function GetForms()
 	RH_RestraintTypeCollar = Game.GetFormFromFile(0x07000963, RealHandcuffs) as Keyword
 
 	RHQuest = Game.GetFormFromFile(0x00000F99, RealHandcuffs) as Quest
+	If RHQuest == None
+		RHScript = None
+		Return False
+	EndIf
 	RHScript = RHQuest.CastAs("RealHandcuffs:ThirdPartyApi")
 
 	;RH_NoPackage = Game.GetFormFromFile(0x000860, RealHandcuffs) as Keyword
@@ -38,8 +42,20 @@ EndFunction
 
 ; ======================================== Wrapper Functions for Users
 
+Bool Function IsHandcuffsRH(Armor akArmor)
+	Return akArmor && akArmor.HasKeyword(RH_RestraintTypeHandcuffs)
+EndFunction
+
+Bool Function IsCollarRH(Armor akArmor)
+	Return akArmor && akArmor.HasKeyword(RH_RestraintTypeCollar)
+EndFunction
+
+Bool Function IsItemRH(Armor akArmor)
+	Return IsHandcuffsRH(akArmor) || IsCollarRH(akArmor)
+EndFunction
+
 Bool Function IsWearingHandcuffs(Actor akActor)
-	Return akActor.WornHasKeyword(RH_RestraintTypeHandcuffs)
+	Return akActor && akActor.WornHasKeyword(RH_RestraintTypeHandcuffs)
 EndFunction
 
 Bool Function IsWearingCollar(Actor akActor)
@@ -47,7 +63,7 @@ Bool Function IsWearingCollar(Actor akActor)
 EndFunction
 
 Bool Function IsWearingShockCollar(Actor akActor)
-	Return akActor.WornHasKeyword(RH_RestraintTypeCollar)
+	Return akActor && akActor.WornHasKeyword(RH_RestraintTypeCollar)
 EndFunction
 
 ObjectReference Function EquipHandcuffs(Actor akActor, Actor akPartner)

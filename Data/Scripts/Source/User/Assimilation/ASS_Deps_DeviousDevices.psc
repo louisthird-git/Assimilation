@@ -88,27 +88,27 @@ Bool Function GetForms()
 EndFunction
 
 Bool Function IsWearingCollar(Actor a)
-	Return a.WornHasKeyword(DD_kw_ItemType_Collar) || a.WornHasKeyword(DD_kw_ItemSubType_CollarHarness)
+	Return a && (a.WornHasKeyword(DD_kw_ItemType_Collar) || a.WornHasKeyword(DD_kw_ItemSubType_CollarHarness))
 EndFunction
 
 Bool Function IsWearingGag(Actor a)
-	Return a.WornHasKeyword(DD_kw_ItemType_Gag)
+	Return a && a.WornHasKeyword(DD_kw_ItemType_Gag)
 EndFunction
 
 Bool Function IsWearingBlindfold(Actor a)
-	Return a.WornHasKeyword(DD_kw_ItemType_Blindfold) || a.WornHasKeyword(DD_kw_ItemType_Hood)
+	Return a && (a.WornHasKeyword(DD_kw_ItemType_Blindfold) || a.WornHasKeyword(DD_kw_ItemType_Hood))
 EndFunction
 
 Bool Function IsWearingChastity(Actor a)
-	Return a.WornHasKeyword(DD_kw_ItemType_ChastityBra) || a.WornHasKeyword(DD_kw_Itemtype_ChastityBelt)
+	Return a && (a.WornHasKeyword(DD_kw_ItemType_ChastityBra) || a.WornHasKeyword(DD_kw_Itemtype_ChastityBelt))
 EndFunction
 
 Bool Function IsWearingWristCuffs(Actor a)
-	Return a.WornHasKeyword(DD_kw_Itemtype_WristCuffs) || a.WornHasKeyword(DD_kw_Itemtype_WristCuffsDisconnected) || a.WornHasKeyword(DD_kw_Itemtype_Gloves) || a.WornHasKeyword(DD_kw_ItemSubType_Armbinder) || a.WornHasKeyword(DD_kw_ItemSubType_Straitjacket) || a.WornHasKeyword(DD_kw_ItemSubType_Yoke)
+	Return a && (a.WornHasKeyword(DD_kw_Itemtype_WristCuffs) || a.WornHasKeyword(DD_kw_Itemtype_WristCuffsDisconnected) || a.WornHasKeyword(DD_kw_Itemtype_Gloves) || a.WornHasKeyword(DD_kw_ItemSubType_Armbinder) || a.WornHasKeyword(DD_kw_ItemSubType_Straitjacket) || a.WornHasKeyword(DD_kw_ItemSubType_Yoke))
 EndFunction
 
 Bool Function IsWearingLegCuffs(Actor a)
-	Return a.WornHasKeyword(DD_kw_Itemtype_LegCuffs) || a.WornHasKeyword(DD_kw_Itemtype_LegCuffsHobble) || a.WornHasKeyword(DD_kw_ItemSubType_HobbleSkirt)
+	Return a && (a.WornHasKeyword(DD_kw_Itemtype_LegCuffs) || a.WornHasKeyword(DD_kw_Itemtype_LegCuffsHobble) || a.WornHasKeyword(DD_kw_ItemSubType_HobbleSkirt))
 EndFunction
 
 Bool Function IsWearingCuffs(Actor a)
@@ -116,7 +116,7 @@ Bool Function IsWearingCuffs(Actor a)
 EndFunction
 
 Bool Function IsWearingDeviousDevicesOnBody(Actor a)
-	Return a.WornHasKeyword(DD_kw_ItemType_Boots) || a.WornHasKeyword(DD_kw_ItemSubType_Corset) || IsWearingChastity(a) || IsWearingCuffs(a) || a.WornHasKeyword(DD_kw_ItemType_Gloves) || a.WornHasKeyword(DD_kw_ItemType_Harness) || a.WornHasKeyword(DD_kw_ItemSubType_CollarHarness) || a.WornHasKeyword(DD_kw_ItemType_Suit) || a.WornHasKeyword(DD_kw_ItemSubType_Catsuit)
+	Return a && (a.WornHasKeyword(DD_kw_ItemType_Boots) || a.WornHasKeyword(DD_kw_ItemSubType_Corset) || IsWearingChastity(a) || IsWearingCuffs(a) || a.WornHasKeyword(DD_kw_ItemType_Gloves) || a.WornHasKeyword(DD_kw_ItemType_Harness) || a.WornHasKeyword(DD_kw_ItemSubType_CollarHarness) || a.WornHasKeyword(DD_kw_ItemType_Suit) || a.WornHasKeyword(DD_kw_ItemSubType_Catsuit))
 EndFunction
 
 Bool Function IsWearingDeviousDevicesOnHead(Actor a)
@@ -128,5 +128,5 @@ Bool Function IsWearingDeviousDevices(Actor a)
 EndFunction
 
 Bool Function IsDeviousDevice(Armor a)
-	Return a.HasKeywordInFormList(Assimilation_DDKeywordList)
+	Return a && a.HasKeywordInFormList(Assimilation_DDKeywordList)
 EndFunction

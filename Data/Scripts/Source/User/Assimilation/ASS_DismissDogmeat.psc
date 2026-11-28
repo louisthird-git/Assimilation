@@ -21,6 +21,7 @@ EndGroup
 
 Group ModAssets
 	ReferenceAlias Property Dogmeat Auto Const Mandatory
+		{Dogmeat reference alias}
 EndGroup
 
 ; ======================================== EVENTS
@@ -46,8 +47,9 @@ Function DismissDogmeat()
 	EndIf
 
 	ASS_Util.StopCombat(a, false)
-	FollowersScript.GetScript().DismissDogmeatCompanion(false, true)
-	FollowersScript.GetScript().ClearDogmeatCompanion()
+	FollowersScript kFollowers = FollowersScript.GetScript()
+	kFollowers.DismissDogmeatCompanion(false, true)
+	kFollowers.ClearDogmeatCompanion()
 	RelocateToRedRocket(a)
 
 	Utility.Wait(0.1)
@@ -66,7 +68,7 @@ Function DismissDogmeat()
 	a.SetCompanion(false)
 	a.ModFactionRank(CurrentCompanionFaction, -2)
 	a.RemoveFromFaction(CurrentCompanionFaction)
-	a.AddtoFaction(HasBeenCompanionFaction)
+	a.AddToFaction(HasBeenCompanionFaction)
 
 	ASS_Util.Debug(GetName() + ": Dismissed Dogmeat")
 EndFunction
@@ -83,6 +85,10 @@ Function RelocateToRedRocket(Actor a)
 EndFunction
 
 Function RelocateTo(Actor a, ObjectReference r)
+	If a == None || a.IsDead()
+		ASS_Util.DetailedDebug(GetName() + ": Skipping Dogmeat Companion Relocation of Actor:" + a)
+		Return
+	EndIf
 	a.MoveTo(r)
 	Utility.Wait(1.0)
 	a.PlayIdle(IdleStop)

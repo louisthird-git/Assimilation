@@ -4,8 +4,17 @@ Scriptname Assimilation:ASS_PartnerBehavior extends ReferenceAlias
 Group ModScripts
 	Assimilation:ASS_Util Property ASS_Util Auto Const Mandatory
 		{Utilities script}
+	Assimilation:ASS_Faction Property ASS_Faction Auto Const Mandatory
+		{Faction script}
 	Assimilation:ASS_Behavior Property ASS_Behavior Auto Const Mandatory
 		{Behavior script}
+	Assimilation:ASS_Retribution Property ASS_Retribution Auto Const Mandatory
+		{Retribution script}
+EndGroup
+
+Group GameAssets
+	Actor Property PlayerRef Auto Const Mandatory
+		{the player}
 EndGroup
 
 Group ModAssets
@@ -23,6 +32,9 @@ Group ModAssets
 		{the reference starting distance to player}
 EndGroup
 
+Bool bAssimilationFriendsRetribution
+Bool bAssimilationEnemiesRetribution
+
 ; ========================================
 
 Actor Function GetPartner()
@@ -36,6 +48,9 @@ EndFunction
 ; ======================================== EVENTS
 
 Event OnAliasInit()
+	bAssimilationFriendsRetribution = ASS_Util.BoolSetting("bAssimilationFriends:Retribution")
+	bAssimilationEnemiesRetribution = ASS_Util.BoolSetting("bAssimilationEnemies:Retribution")
+
 	Actor kActor = GetPartner()
 	If kActor != None
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AliasInit: " + AliasName + ":" + kActor + " DisplayName:" + kActor.GetDisplayName())
@@ -52,7 +67,7 @@ Event OnAliasInit()
 		If bKeywordMatch || bFactionMatch || bRaceMatch
 			ASS_Behavior.ForceAffect()
 		ElseIf RefStartDistance > 0
-			ASS_Util.MoveActorToActor(kActor, Game.GetPlayer(), RefStartDistance)
+			ASS_Util.MoveActorToActor(kActor, PlayerRef, RefStartDistance)
 		EndIf
 	Else
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AliasInit: " + AliasName + ":" + kActor)
@@ -60,6 +75,9 @@ Event OnAliasInit()
 EndEvent
 
 Event OnAliasReset()
+	bAssimilationFriendsRetribution = ASS_Util.BoolSetting("bAssimilationFriends:Retribution")
+	bAssimilationEnemiesRetribution = ASS_Util.BoolSetting("bAssimilationEnemies:Retribution")
+
 	Actor kActor = GetPartner()
 	If kActor != None
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AliasReset: " + AliasName + ":" + kActor + " DisplayName:" + kActor.GetDisplayName())
@@ -85,6 +103,12 @@ Event OnDeath(Actor akKiller)
 	If kActor != None
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": " + AliasName + " Actor:" + kActor + " was killed by Actor:" + akKiller)
 		UnregisterForHitEvent(kActor)
+
+		; player killed the partner but assimilation has not started (otherwise it tracks the partner death)
+		Bool bAssimilationRetributionDisabled = !ASS_Faction.Assimilated() || (!bAssimilationFriendsRetribution && !bAssimilationEnemiesRetribution)
+		If akKiller == PlayerRef && bAssimilationRetributionDisabled
+			ASS_Retribution.StartRetribution(kActor)
+		EndIf
 	Else
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": " + AliasName + " was killed by Actor:" + akKiller)
 	EndIf
@@ -92,7 +116,7 @@ Event OnDeath(Actor akKiller)
 EndEvent
 
 Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
-	If akTarget != None && akTarget != Game.GetPlayer()
+	If akTarget != None && akTarget != PlayerRef
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": OnCombatStateChanged: " + AliasName + " - Add Combatant. Actor:" + akTarget + " DisplayName:" + akTarget.GetDisplayName())
 		ASS_Behavior.AddCombatant(akTarget)
 	EndIf
@@ -102,7 +126,7 @@ Event OnHit(ObjectReference akTarget, ObjectReference akAggressor, Form akSource
 	Actor kActor = GetPartner()
 	Actor kAttacker = akAggressor as Actor
 	If akTarget != None && kActor != None && akTarget == kActor
-		Actor p = Game.GetPlayer()
+		Actor p = PlayerRef
 		If kAttacker == p
 			ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": OnHit: " + AliasName + " - Start Combat & Stop Quest. Actor:" + kActor + " DisplayName:" + kActor.GetDisplayName())
 			If !p.IsDead() && !kActor.IsDead()

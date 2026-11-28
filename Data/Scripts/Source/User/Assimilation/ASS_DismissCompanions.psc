@@ -21,6 +21,7 @@ EndGroup
 
 Group ModAssets
 	RefCollectionAlias Property Companions Auto Const Mandatory
+		{Collection of companions}
 EndGroup
 
 ; ======================================== EVENTS
@@ -51,7 +52,9 @@ Function DismissCompanions()
 		Int i = 0
 		While i < n
 			Actor a = Companions.GetAt(i) as Actor
-			DismissCompanion(a)
+			If a != None
+				DismissCompanion(a)
+			EndIf
 			i += 1
 		EndWhile
 		ASS_Util.Debug(GetName() + ": Dismissed " + n + " Companions")
@@ -62,11 +65,17 @@ Function DismissCompanions()
 EndFunction
 
 Function DismissCompanion(Actor a)
+	If a == None
+		Return
+	EndIf
+
 	ASS_Util.DetailedDebug(GetName() + ": Dismissing " + a)
 
 	ASS_Util.StopCombat(a, false)
-	FollowersScript.GetScript().DismissCompanion(a, false, true)
-	FollowersScript.GetScript().ClearCompanion()
+
+	FollowersScript kFollowers = FollowersScript.GetScript()
+	kFollowers.DismissCompanion(a, false, true)
+	kFollowers.ClearCompanion()
 	RelocateToDiamondCity(a)
 
 	Utility.Wait(0.1)
@@ -102,6 +111,10 @@ Function RelocateToDiamondCity(Actor a)
 EndFunction
 
 Function RelocateTo(Actor a, ObjectReference r)
+	If a == None || a.IsDead()
+		ASS_Util.DetailedDebug(GetName() + ": Skipping Companion Relocation of Actor:" + a)
+		Return
+	EndIf
 	a.MoveTo(r)
 	Utility.Wait(1.0)
 	a.PlayIdle(IdleStop)

@@ -19,6 +19,8 @@ Group GameAssets
 EndGroup
 
 Group ModAssets
+	FormList Property Assimilation_TalkKeywords Auto Const Mandatory
+		{keywords to be removed for Talk}
 	Keyword Property AssimilationCompanion Auto Const
 		{companion from assimilation}
 	Keyword Property AssimilationChat Auto Const
@@ -31,9 +33,21 @@ Group ModAssets
 		{the player can get sex}
 	Keyword Property AssimilationProstitution Auto Const
 		{the player can get prostitution}
+	Keyword Property AssimilationPlease Auto Const
+		{the player is getting pleased}
+	Keyword Property AssimilationKiss Auto Const
+		{the player is getting kissed}
+	Keyword Property AssimilationHug Auto Const
+		{the player is getting hugged}
+	Keyword Property AssimilationMasturbation Auto Const
+		{the player is doing oanism}
+	Keyword Property AssimilationRape Auto Const
+		{the player is doing non-consensual sex}
 
 	Int Property RefStartDistance Auto Const Mandatory
 		{the reference starting distance to player}
+	Int Property FinishedStage Auto Const Mandatory
+		{the finished stage}
 EndGroup
 
 ; ======================================== EVENTS
@@ -50,32 +64,102 @@ Event OnAliasInit()
 	ASS_Talk.SetSavedPartner(kActor)
 	ASS_Talk.PartnerCount += 1
 
-	ASS_Util.DetailedDebug(s + "Partner Actor:" + kActor + " DisplayName:" + kActor.GetDisplayName())
+	; Remove talk related keywords
+	RemoveTalkKeywords()
 
 	Int iFaction = ASS_Util.DetermineFaction(kActor)
 	Float fSexChance = GetSexChance(iFaction)
 	Float fProstitutionChance = GetProstitutionChance(fSexChance)
 
-	ASS_Talk.RemoveKeywords()
-	ASS_Util.ConditionalActorKeyword(ChatPasses(), kActor, AssimilationChat)
-	ASS_Util.ConditionalActorKeyword(GiftPasses(iFaction), kActor, AssimilationGiftorTalk)
-	ASS_Util.ConditionalActorKeyword(HelpPasses(iFaction), kActor, AssimilationHelp)
-	ASS_Util.ConditionalActorKeyword(SexPasses(kActor, iFaction, fSexChance), kActor, AssimilationSex)
-	ASS_Util.ConditionalActorKeyword(ProstitutionPasses(kActor, iFaction, fProstitutionChance), kActor, AssimilationProstitution)
+	; Add talk related keywords based on chance rolls
+	Bool bPartnerChat = ChatPasses()
+	Bool bPartnerGift = GiftPasses(iFaction)
+	Bool bPartnerHelp = HelpPasses(iFaction)
+	Bool bPartnerSex = SexPasses(kActor, iFaction, fSexChance)
+	Bool bPartnerProstitution = ProstitutionPasses(kActor, iFaction, fProstitutionChance)
+
+	ASS_Util.DetailedDebug(s + "Partner Actor:" + kActor + " DisplayName:" + kActor.GetDisplayName() + " Faction:" + iFaction + " Chat:" + bPartnerChat + " Gift:" + bPartnerGift + " Help:" + bPartnerHelp + " Sex:" + bPartnerSex + " Prostitution:" + bPartnerProstitution)
+
+	ASS_Util.ConditionalActorKeyword(bPartnerChat, kActor, AssimilationChat)
+	ASS_Util.ConditionalActorKeyword(bPartnerGift, kActor, AssimilationGiftorTalk)
+	ASS_Util.ConditionalActorKeyword(bPartnerHelp, kActor, AssimilationHelp)
+	ASS_Util.ConditionalActorKeyword(bPartnerSex, kActor, AssimilationSex)
+	ASS_Util.ConditionalActorKeyword(bPartnerProstitution, kActor, AssimilationProstitution)
 
 	ASS_Util.MoveActorToActor(kActor, PlayerRef, RefStartDistance)
 EndEvent
 
 Event OnAliasShutdown()
+	RemoveTalkKeywords()
 	ASS_Talk.SetSavedPartner(None)
 EndEvent
 
-Event OnDying(Actor akKiller)
+Event OnDeath(Actor akKiller)
 	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Partner:" + GetActorRef() + " was killed by Actor:" + akKiller)
-	GetOwningQuest().Stop()
+	If GetOwningQuest().GetStage() < FinishedStage
+		GetOwningQuest().SetStage(FinishedStage)
+	EndIf
 EndEvent
 
 ; ======================================== UTILITY
+
+Function SetupSexKeywords(Int aiSexType)
+	Actor a = GetPartner()
+	If a == None
+		Return
+	EndIf
+
+	; Remove talk related keywords
+	RemoveTalkKeywords(a)
+
+	; Add base keyword
+	ASS_Util.ActorKeyword(a, AssimilationSex)
+
+	; Sex type keyword
+	If aiSexType == 1 ; Please
+		ASS_Util.ActorKeyword(a, AssimilationPlease)
+	ElseIf aiSexType == 2 ; Kiss
+		ASS_Util.ActorKeyword(a, AssimilationKiss)
+	ElseIf aiSexType == 3 ; Hug
+		ASS_Util.ActorKeyword(a, AssimilationHug)
+	ElseIf aiSexType == 4 ; Masturbation
+		ASS_Util.ActorKeyword(a, AssimilationMasturbation)
+	ElseIf aiSexType == 5 ; Multiple
+		ASS_Util.ActorKeyword(a, AssimilationRape)
+	ElseIf aiSexType == 6 ; Prostitution
+		ASS_Util.ActorKeyword(a, AssimilationProstitution)
+	EndIf
+EndFunction
+
+Function SetupHelpKeywords(Int aiHelpQuestPicked)
+	Actor a = GetPartner()
+	If a == None
+		Return
+	EndIf
+
+	; Remove talk related keywords
+	RemoveTalkKeywords(a)
+
+	; Add base keyword
+	ASS_Util.ActorKeyword(a, AssimilationHelp)
+EndFunction
+
+Bool Function SkipKeyword(Keyword akKeyword, Keyword[] akSkipped = None)
+	Return akSkipped != None && akSkipped.Find(akKeyword) >= 0
+EndFunction
+
+Function RemoveTalkKeywords(Actor akActor = None, Keyword[] akSkipped = None)
+	If akActor == None
+		akActor = GetPartner()
+	EndIf
+	ASS_Util.Debug(GetOwningQuest().GetName() + ": Removing keywords")
+	Int i = 0
+	While i < Assimilation_TalkKeywords.GetSize()
+		Keyword k = Assimilation_TalkKeywords.GetAt(i) as Keyword
+		ASS_Util.ConditionalActorKeyword(!SkipKeyword(k, akSkipped), akActor, k, true)
+		i += 1
+	EndWhile
+EndFunction
 
 Bool Function IsCompanion(Actor akActor)
 	Return (akActor.IsPlayerTeammate() || akActor.IsInFaction(CurrentCompanionFaction)) && !akActor.HasKeyword(AssimilationCompanion)
@@ -143,7 +227,7 @@ EndFunction
 Float Function GetProstitutionChance(Float afChance)
 	Float fPenalty = ASS_Util.IntSetting("iSexProstitutionPenalty:Talk") as Float
 	Float fTotal = Math.Min(100.0, Math.Max(0.0, afChance - fPenalty))   ; Range: 0.0 to 100.0
-	ASS_Util.Debug(GetOwningQuest().GetName() + ": Prostitution Penalty:" + fPenalty + " Chance:" + afChance + " Total:" + fTotal + " Total:" + fTotal)
+	ASS_Util.Debug(GetOwningQuest().GetName() + ": Prostitution Penalty:" + fPenalty + " Chance:" + afChance + " Total:" + fTotal)
 	Return fTotal
 EndFunction
 

@@ -4,7 +4,7 @@ Scriptname Assimilation:Fragments:Packages:PF_AssimilationOverseerLateL_0723F858
 ;BEGIN FRAGMENT Fragment_Begin
 Function Fragment_Begin(Actor akActor)
 ;BEGIN CODE
-If !Game.GetPlayer().HasKeyword(AssimilationPunishHard) && !akActor.IsInCombat()
+If !Game.GetPlayer().HasKeyword(AssimilationPunishHard) && !akActor.IsInCombat() && akActor.IsInInterior() == Game.GetPlayer().IsInInterior()
     Game.GetPlayer().AddKeyword(AssimilationPunishHard)
 EndIf
 ;END CODE

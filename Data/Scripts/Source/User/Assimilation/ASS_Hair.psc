@@ -21,8 +21,6 @@ Group GameAssets
 EndGroup
 
 Group ModAssets
-	Quest Property AssimilationBehaviorQuest Auto Const Mandatory
-
 	Sound Property Assimilation_ScissorsTrimming Auto Const Mandatory
 		{hairstyle change}
 	Sound Property Assimilation_ScissorsThinning Auto Const Mandatory
@@ -42,7 +40,7 @@ Group ModAssets
 	ActorValue Property AssimilationTotalRads Auto Mandatory
 		{Total player rads accumulated}
 	ActorValue Property AssimilationHairLockedRads Auto Mandatory
-		{Set to 1 if the player is locked to radiation hair styles, otherwise set to 0}
+		{Set to 1 if locked to radiation hair styles, otherwise 0}
 
 	ActorValue Property AssimilationHairLockedFaction Auto Mandatory
 		{non-negative faction number if locked}
@@ -161,7 +159,7 @@ Float fPubicHairGrowthHours
 Int iFactionAffected
 
 Function Update()
-	; Nothing for now
+	; Nothing to do
 EndFunction
 
 Function RefreshOnInit()
@@ -222,6 +220,10 @@ Function SettingChange(String id)
 	EndIf
 EndFunction
 
+Event OnQuestInit()
+	ReadSettings()
+EndEvent
+
 Function PickReset(Bool r)
 	If r
 		Pick(1, r)
@@ -251,9 +253,6 @@ Function Pick(Int a, Bool r = false)
 			MatchInfo m = PickHair(f, a, true, true)
 			h[f] = m.piNewPos
 			ASS_Util.DetailedDebug(s + " Pos:" + h[f] + " Faction:" + ASS_Enum.FN(f) + "(" + f + ")")
-			If AssimilationBehaviorQuest.IsRunning()
-				ASS_Util.Debug("Hair: Behavior pick stop")
-			EndIf
 		EndIf
 		f += 1
 	EndWhile
@@ -484,17 +483,23 @@ Function AffectFaction(Int f, Actor a = None)
 			LockFaction(f)
 		EndIf
 	EndIf
-
-	Bool r = AffectFactionBase(f, 1, true)
+	Bool r = AffectActorBase(f, a, 1)
 	If ASS_Util.ChancePasses("iBeard:Areas")
-		r = r || AffectFactionBase(f, 2, true)
+		r = r || AffectActorBase(f, a, 2)
 	EndIf
 	If ASS_Util.ChancePasses("iPubicHair:Areas")
-		r = r || AffectFactionBase(f, 3, true)
+		r = r || AffectActorBase(f, a, 3)
 	EndIf
 	If r
 		PickStart()
 	EndIf
+EndFunction
+
+Bool Function AffectActorBase(Int f, Actor a, Int aiArea)
+	If a && !a.IsDead()
+		Return AffectFactionBase(f, aiArea, true)
+	EndIf
+	Return false
 EndFunction
 
 Bool Function WrongSex(Int a)
@@ -634,8 +639,10 @@ MatchInfo Function MatchHair(Int aiFaction, Int aiArea, Bool abPick = false, Boo
 	Else
 		m.piNewLen = iMaxLen
 	EndIf
+	Int n = kIndex.Length
+	Int b = Math.Max(10, n / 10) as Int
 	Int i = 0
-	While i < kIndex.Length
+	While i < n
 		HairstyleInfo h = kHairstyles[kIndex[i]]
 
 		Bool bInstalled = ASS_Deps.IsInstalled(h.pFilename)
@@ -718,6 +725,9 @@ MatchInfo Function MatchHair(Int aiFaction, Int aiArea, Bool abPick = false, Boo
 			ASS_Util.DetailedDebug("Hair: Match:" + bMatch + " Pos:" + i + " Link:" + kIndex[i] + " Len:" + h.pLength + " Area:" + h.pType + " Sex:" + h.pSex)
 		EndIf
 
+		If i > 0 && (i % b) == 0
+			Utility.Wait(0.0)
+		EndIf
 		i += 1
 	EndWhile
 
@@ -794,27 +804,28 @@ Function LongHairEffect(Int a, Int aiLen)
 	EndIf
 EndFunction
 
-Function BaseLongHairEffect(String s, Int aiLen, Int aiMax, Int aiLimit, Potion akEffect, Int aiMessage)
+Function BaseLongHairEffect(String s, Int aiLen, Int aiMax, Int aiLimit, Potion p, Int msg)
 	Float fLen = aiLen as Float
 	Float fMax = aiMax as Float
 	Float fLimit = aiLimit as Float
 	Float fRatio = fLen / fMax
 	Float fPercent = fRatio * 100.0
-	ASS_Util.DetailedDebug("Hair: Long " + s + " Effect:" + akEffect + " Len:" + fLen + " Max:" + fMax + " Ratio:" + fRatio + " Percent:" + fPercent + " Limit:" + fLimit)
+	ASS_Util.DetailedDebug("Hair: Long " + s + " Effect:" + p + " Len:" + fLen + " Max:" + fMax + " Ratio:" + fRatio + " Percent:" + fPercent + " Limit:" + fLimit)
 	If fPercent >= fLimit
-		PlayerRef.EquipItem(akEffect, false, true)
-		ASS_Message.Show(aiMessage)
+		PlayerRef.EquipItem(p, false, true)
+		ASS_Message.Show(msg)
 	EndIf
 EndFunction
 
 Function PlayShortenSound(Bool abRemove)
+	Actor a = PlayerRef
 	If abRemove
-		Assimilation_ElectricTrimmer.Play(PlayerRef)
+		Assimilation_ElectricTrimmer.Play(a)
 	Else
 		If Utility.RandomInt(0,1) == 0
-			Assimilation_ScissorsTrimming.Play(PlayerRef)
+			Assimilation_ScissorsTrimming.Play(a)
 		Else
-			Assimilation_ScissorsThinning.Play(PlayerRef)
+			Assimilation_ScissorsThinning.Play(a)
 		EndIf
 	EndIf
 EndFunction
@@ -892,13 +903,14 @@ Float Function Radiation(Bool abIngested)
 EndFunction
 
 Float Function UpdatePlayerHairRads(Bool abIngested)
-	Float fRads = PlayerRef.GetValue(Rads)
+	Actor a = PlayerRef
+	Float fRads = a.GetValue(Rads)
 	Float fDiff = 0
 	If !abIngested || bRadsIngestedCount
-		fDiff = Math.Max(0.0, fRads - PlayerRef.GetValue(AssimilationLastRads))
-		PlayerRef.SetValue(AssimilationTotalRads, PlayerRef.GetValue(AssimilationTotalRads) + fDiff)
+		fDiff = Math.Max(0.0, fRads - a.GetValue(AssimilationLastRads))
+		a.SetValue(AssimilationTotalRads, a.GetValue(AssimilationTotalRads) + fDiff)
 	EndIf
-	PlayerRef.SetValue(AssimilationLastRads, fRads)
+	a.SetValue(AssimilationLastRads, fRads)
 	Return fDiff
 EndFunction
 
@@ -972,22 +984,24 @@ Function RemoveBeard(Int f)
 EndFunction
 
 Function RemovePubicHair(Int f)
+	Actor a = PlayerRef
 	If ASS_Util.IsPlayerMale()
 		Return
 	EndIf
-	Int uid = PlayerRef.GetValue(AssimilationPubicHairUid) as Int
-	If RemoveOverlay(PlayerRef, uid)
+	Int uid = a.GetValue(AssimilationPubicHairUid) as Int
+	If RemoveOverlay(a, uid)
 		ASS_Util.Debug("Hair: Removed pubic hair Uid:" + uid)
-		PlayerRef.SetValue(AssimilationPubicHairUid, -1.0)
-		PlayerRef.SetValue(AssimilationPubicHairPos, -1.0)
+		a.SetValue(AssimilationPubicHairUid, -1.0)
+		a.SetValue(AssimilationPubicHairPos, -1.0)
 		ASS_API.SPHC(f, None, None)
-		Overlays.Update(PlayerRef)
-		PlayerRef.QueueUpdate()
+		Overlays.Update(a)
+		a.QueueUpdate()
 	EndIf		
 EndFunction
 
 Function GrowHair()
-	If (PlayerRef.GetValue(AssimilationHairLockedRads) || PlayerRef.GetValue(AssimilationTotalRads) != 0.0) && PlayerRef.GetValue(Rads) == 0.0
+	Actor a = PlayerRef
+	If (a.GetValue(AssimilationHairLockedRads) || a.GetValue(AssimilationTotalRads) != 0.0) && a.GetValue(Rads) == 0.0
 		UnlockHairRads()
 	EndIf
 	If bEnable && bEnableHairGrowth && fHairGrowthHours > 0
@@ -1136,6 +1150,7 @@ Bool Function RemoveOverlay(Actor a, Int uid)
 EndFunction
 
 Function ChangePubicHairPos(Int f, Int p)
+	Actor a = PlayerRef
 	If p < 0
 		ASS_Util.Log("Hair: ERROR: Pos:" + p)
 		Return
@@ -1150,15 +1165,15 @@ Function ChangePubicHairPos(Int f, Int p)
 		ASS_Util.Log("Hair: ERROR: Plugin not installed " + base)
 		Return
 	EndIf
-	Int uid = PlayerRef.GetValue(AssimilationPubicHairUid) as Int
-	If RemoveOverlay(PlayerRef, uid)
+	Int uid = a.GetValue(AssimilationPubicHairUid) as Int
+	If RemoveOverlay(a, uid)
 		ASS_Util.Debug("Hair: Removed pubic hair Uid:" + uid)
 	EndIf
-	Int uidNew = AddOverlay(PlayerRef, t)
+	Int uidNew = AddOverlay(a, t)
 	ASS_API.SPHC(f, None, t)
 	ASS_Util.Debug("Hair: Added pubic hair " + base + " Uid:" + uidNew)
-	PlayerRef.SetValue(AssimilationPubicHairUid, uidNew)
-	PlayerRef.SetValue(AssimilationPubicHairPos, p)
-	Overlays.Update(PlayerRef)
-	PlayerRef.QueueUpdate(flags = 0xC)
+	a.SetValue(AssimilationPubicHairUid, uidNew)
+	a.SetValue(AssimilationPubicHairPos, p)
+	Overlays.Update(a)
+	a.QueueUpdate(flags = 0xC)
 EndFunction

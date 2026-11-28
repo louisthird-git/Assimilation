@@ -1,4 +1,5 @@
 Scriptname Assimilation:ASS_Hotkeys extends Quest Conditional
+	{This script controls the hotkeys in the mod}
 
 Group ModScripts
 	Assimilation:ASS_Util Property ASS_Util Auto Const Mandatory
@@ -13,6 +14,8 @@ Group ModScripts
 		{Body script}
 	Assimilation:ASS_Player Property ASS_Player Auto Const Mandatory
 		{Player script}
+	Assimilation:ASS_Retribution Property ASS_Retribution Auto Const Mandatory
+		{Retribution script}
 EndGroup
 
 Group GameAssets
@@ -85,11 +88,15 @@ Group ConditionalAssets
 		{Is talk enabled?}
 EndGroup
 
+Bool bTalkStarting = false
+
+; Hotkeys settings
 Bool bEnable
 Bool bEnableTalk
 Bool bGiveConsumableOnUse
+Bool bBodyAffectedByActions
 
-; ========================================
+; ======================================== UTILITY
 
 Function UpdateGiveConsumableOnUse()
 	bGiveConsumableOnUse = ASS_Util.BoolSetting("bGiveConsumableOnUse:Hotkeys")
@@ -108,11 +115,16 @@ Function UpdateSexEnable()
 	RomanceEnabled = ASS_Util.BoolSetting("bSexEnable:Talk")
 EndFunction
 
+Function UpdateBodyAffectedByActions()
+	bBodyAffectedByActions = ASS_Util.BoolSetting("bBodyAffectedByActions:Areas")
+EndFunction
+
 Function Update()
 	UpdateGiveConsumableOnUse()
 	UpdateEnable()
 	UpdateEnableTalk()
 	UpdateSexEnable()
+	UpdateBodyAffectedByActions()
 EndFunction
 
 Function RefreshOnInit()
@@ -123,6 +135,10 @@ Function RefreshOnLoad()
 	Update()
 EndFunction
 
+Event OnQuestInit()
+	Update()
+EndEvent
+
 Function SettingChange(String id)
 	If id == "bGiveConsumableOnUse:Hotkeys"
 		UpdateGiveConsumableOnUse()
@@ -132,6 +148,8 @@ Function SettingChange(String id)
 		UpdateEnableTalk()
 	ElseIf id == "bSexEnable:Talk"
 		UpdateSexEnable()
+	ElseIf id == "bBodyAffectedByActions:Areas"
+		UpdateBodyAffectedByActions()
 	EndIf
 EndFunction
 
@@ -141,10 +159,12 @@ EndFunction
 
 ; ========================================
 
+; ========== ENTRY POINT ==========
 Function RegularSave()
 	ASS_Player.SaveRegular()
 EndFunction
 
+; ========== ENTRY POINT ==========
 Function HelmetSave()
 	ASS_Player.SaveHelmet()
 EndFunction
@@ -161,6 +181,7 @@ Function DisableHelmetToggle()
 	PlayerRef.SetValue(AssimilationHelmetToggle, 0.0)
 EndFunction
 
+; ========== ENTRY POINT ==========
 Function HelmetToggle()
 	If bEnable
 		If IsHelmetToggleEnabled()
@@ -173,6 +194,7 @@ Function HelmetToggle()
 	EndIf
 EndFunction
 
+; ========== ENTRY POINT ==========
 Function GasMaskSave()
 	ASS_Player.SaveGasMask()
 EndFunction
@@ -191,6 +213,7 @@ Function DisableGasMaskToggle()
 	ASS_Apparel.CancelWeatherCheckTimer()
 EndFunction
 
+; ========== ENTRY POINT ==========
 Function GasMaskToggle()
 	If bEnable
 		If IsGasMaskToggleEnabled()
@@ -204,6 +227,10 @@ Function GasMaskToggle()
 EndFunction
 
 Function StartTalk()
+	If bTalkStarting
+		Return
+	EndIf
+	bTalkStarting = true
 	If bEnable && bEnableTalk
 		String s = " on " + GameDaysPassed.GetValue() + " game days"
 		If AssimilationTalkQuest.IsRunning()
@@ -220,6 +247,7 @@ Function StartTalk()
 			EndIf
 		EndIf
 	EndIf
+	bTalkStarting = false
 EndFunction
 
 Function WaitForTalkQuestToStart()
@@ -230,7 +258,16 @@ Function WaitForTalkQuestToStart()
 	EndWhile
 EndFunction
 
+; ========== ENTRY POINT ==========
 Function AssimilationHotkey()
+	If !bEnable
+		ASS_Util.Debug(GetName() + ": Mod is not enabled")
+		Return
+	EndIf
+	If ASS_Deps.IsPlayerBusy()
+		ASS_Util.Debug(GetName() + ": Player is busy")
+		Return
+	EndIf
 	If AssimilationClosestEnemyQuest.IsRunning()
 		ASS_Util.Debug(GetName() + ": ClosestEnemy quest is running")
 		Return
@@ -262,24 +299,21 @@ Function AssimilationHotkey()
 	AssimilationClosestEnemyQuest.Start()
 EndFunction
 
+; ========== ENTRY POINT ==========
 Function PlayerHotkey()
 	Actor p = PlayerRef
 
-	If !bEnable || ASS_Deps.IsPlayerBusy()
+	If !bEnable
+		ASS_Util.Debug(GetName() + ": Mod is not enabled")
+		Return
+	EndIf
+	If ASS_Deps.IsPlayerBusy()
+		ASS_Util.Debug(GetName() + ": Player is busy")
 		Return
 	EndIf
 
-	ASS_Util.ActorKeyword(p, AssimilationGagged, true)
-	ASS_Util.ActorKeyword(p, AssimilationBlindfolded, true)
-	ASS_Util.ActorKeyword(p, AssimilationArmsBound, true)
-	ASS_Util.ActorKeyword(p, AssimilationLegsBound, true)
-	ASS_Util.ActorKeyword(p, AssimilationChastity, true)
-
-	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingGag(p), p, AssimilationGagged)
-	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingBlindfold(p), p, AssimilationBlindfolded)
-	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingWristCuffs(p) || ASS_Deps.IsWearingRealHandcuffs(p), p, AssimilationArmsBound)
-	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingLegCuffs(p), p, AssimilationLegsBound)
-	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingChastity(p), p, AssimilationChastity)
+	RemoveKeywords(p)
+	AddKeywords(p)
 
 	Int iChoice = Assimilation_PlayerMenu_Message.Show()
 	If iChoice == 1
@@ -287,53 +321,72 @@ Function PlayerHotkey()
 	ElseIf iChoice == 2
 		Setup(PlayerRef, 0.1)
 		p.EquipItem(AssimilationPushUpsPotion, false, true)	; +1 Strength reward already included in Potion effect
-		If ASS_Util.BoolSetting("bBodyAffectedByActions:Areas")
+		If bBodyAffectedByActions
 			ASS_Body.Muscular(PlayerRef)
 		EndIf
 	ElseIf iChoice == 3
 		Setup(PlayerRef, 0.1)
 		p.EquipItem(AssimilationDancingPotion, false, true)	; +1 Charisma reward already included in Potion effect
-		If ASS_Util.BoolSetting("bBodyAffectedByActions:Areas")
+		If bBodyAffectedByActions
 			ASS_Body.Thin(PlayerRef)
 		EndIf
 	ElseIf iChoice == 4
 		Setup(PlayerRef, 0.1)
 		p.EquipItem(AssimilationReadingPotion, false, true)	; +1 Intelligence reward already included in Potion effect
-		If ASS_Util.BoolSetting("bBodyAffectedByActions:Areas")
+		If bBodyAffectedByActions
 			ASS_Body.Large(PlayerRef)
 		EndIf
 	ElseIf iChoice == 5
 		Setup(PlayerRef, 0.1)
 		p.EquipItem(AssimilationSittingPotion, false, true)		; +1 Endurance/HealRate reward already included in Potion effect
-		If ASS_Util.BoolSetting("bBodyAffectedByActions:Areas")
+		If bBodyAffectedByActions
 			ASS_Body.Large(PlayerRef)
 		EndIf
 	ElseIf iChoice == 6
-		Setup(PlayerRef, 0.1)
-		AssimilationClapQuest.Start()
+		StartQuest(AssimilationClapQuest)
 	ElseIf iChoice == 7
-		Setup(PlayerRef, 0.1)
-		AssimilationPrayQuest.Start()
+		StartQuest(AssimilationPrayQuest)
 	ElseIf iChoice == 8
-		Setup(PlayerRef, 0.1)
-		AssimilationSaluteQuest.Start()
+		StartQuest(AssimilationSaluteQuest)
 	ElseIf iChoice == 9
-		Setup(PlayerRef, 0.1)
-		p.EquipItem(AssimilationMasturbationPotion, false, true)	; +1 Perception reward already included in Potion effect
-		AssimilationMasturbationQuest.Start()
+		If StartQuest(AssimilationMasturbationQuest)
+			p.EquipItem(AssimilationMasturbationPotion, false, true)	; +1 Perception reward already included in Potion effect
+		EndIf
 	ElseIf iChoice == 10
 		ASS_Apparel.ShowBadWeatherMessage(p, true)
 	ElseIf iChoice == 11
-		ASS_Message.ShowPlayerInfoMessage()
+		ASS_Message.ShowAssimilationInfoMessage()
 	ElseIf iChoice == 12
+		ASS_Retribution.ShowRetributionInfoMessage()
+	ElseIf iChoice == 13
 		ASS_Body.ShowBodyweight(PlayerRef)
 	EndIf
 
-	ASS_Util.ActorKeyword(p, AssimilationGagged, true)
-	ASS_Util.ActorKeyword(p, AssimilationBlindfolded, true)
-	ASS_Util.ActorKeyword(p, AssimilationArmsBound, true)
-	ASS_Util.ActorKeyword(p, AssimilationLegsBound, true)
-	ASS_Util.ActorKeyword(p, AssimilationChastity, true)
+	RemoveKeywords(p)
+EndFunction
+
+Bool Function StartQuest(Quest q)
+	If !q.IsRunning()
+		Setup(PlayerRef, 0.1)
+		Return q.Start()
+	EndIf
+	Return false
+EndFunction
+
+Function AddKeywords(Actor a)
+	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingGag(a), a, AssimilationGagged)
+	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingBlindfold(a), a, AssimilationBlindfolded)
+	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingWristCuffs(a) || ASS_Deps.IsWearingRealHandcuffs(a), a, AssimilationArmsBound)
+	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingLegCuffs(a), a, AssimilationLegsBound)
+	ASS_Util.ConditionalActorKeyword(ASS_Deps.IsWearingChastity(a), a, AssimilationChastity)
+EndFunction
+
+Function RemoveKeywords(Actor a)
+	ASS_Util.ActorKeyword(a, AssimilationGagged, true)
+	ASS_Util.ActorKeyword(a, AssimilationBlindfolded, true)
+	ASS_Util.ActorKeyword(a, AssimilationArmsBound, true)
+	ASS_Util.ActorKeyword(a, AssimilationLegsBound, true)
+	ASS_Util.ActorKeyword(a, AssimilationChastity, true)
 EndFunction
 
 Function Setup(Actor akActor, Float afTime)

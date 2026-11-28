@@ -28,8 +28,6 @@ Group GameAssets
 EndGroup
 
 Group ModAssets
-	Quest Property AssimilationBehaviorQuest Auto Const Mandatory
-		{Behavior quest}
 	Perk Property AssimilationDamagePerk Auto Const Mandatory
 		{damage to face perk}
 	Keyword Property AssimilationFaceDamage Auto Const Mandatory
@@ -132,7 +130,7 @@ Function RefreshOnLoad()
 EndFunction
 
 Function InitMatchArray()
-	If kMatches == None
+	If kMatches == None || kMatches.Length != kOverlay.Length
 		kMatches = new Int[kOverlay.Length]
 		Int i = 0
 		While i < kOverlay.Length
@@ -149,10 +147,6 @@ Function InitPicks(Bool abForce = false)
 			Int n = MatchOverlays(f)
 			kPicks[f] = PickRandomOverlay(n)
 			ASS_Util.DetailedDebug("Skin: Cached Matches:" + n + " Overlay:" + kPicks[f] + " for Faction:" + ASS_Enum.GetFactionName(f) + "(" + f + ")")
-			If AssimilationBehaviorQuest.IsRunning()
-				ASS_Util.Debug("Skin: Behavior pick stop")
-				Return
-			EndIf
 		EndIf
 		f += 1
 	EndWhile
@@ -160,6 +154,10 @@ Function InitPicks(Bool abForce = false)
 EndFunction
 
 ; ======================================== EVENTS
+
+Event OnQuestInit()
+	ReadSettings()
+EndEvent
 
 Event OnTimer(int aiTimerID)
 	If aiTimerID == iPickTimerId
@@ -235,9 +233,18 @@ Bool Function IsDepsAvailable()
 	Return bLooksMenuAvailable
 EndFunction
 
-Function AffectFaction(Int aiFaction, Actor akSourceActor)
+Function AffectFaction(Int aiFaction, Actor akActor)
+	If ASS_Util.InvalidFaction(aiFaction, "Skin.AffectFaction")
+		Return
+	EndIf
+
 	If !IsDepsAvailable()
 		ASS_Util.DetailedDebug("Skin: Skip affect as dependencies not available")
+		Return
+	EndIf
+
+	If akActor != None && akActor.IsDead()
+		ASS_Util.DetailedDebug("Skin: Skip affect as actor is dead")
 		Return
 	EndIf
 
@@ -284,7 +291,7 @@ Function AffectFaction(Int aiFaction, Actor akSourceActor)
 	EndIf
 
 	If bChanged
-		ASS_API.SSC(aiFaction, akSourceActor)
+		ASS_API.SSC(aiFaction, akActor)
 		Overlays.Update(PlayerRef)
 		PlayerRef.QueueUpdate(flags = 0xC)
 		If bAreaNotifications
@@ -335,6 +342,10 @@ Int Function PickRandomOverlay(Int n)
 EndFunction
 
 Int Function MatchOverlays(Int aiFaction, Bool abDamage = false)
+	If ASS_Util.InvalidFaction(aiFaction, "MatchOverlays")
+		Return 0
+	EndIf
+
 	If bMatching
 		ASS_Util.Debug("Skin: Skip match as already matching")
 		Return 0
@@ -346,6 +357,12 @@ Int Function MatchOverlays(Int aiFaction, Bool abDamage = false)
 
 	Int iSex = ASS_Util.GetPlayerSex()
 	Int[] kIndex = GetIndex(aiFaction)
+
+	If kIndex == None
+		bMatching = false
+		Return 0
+	EndIf
+
 	ASS_Util.Debug("Skin: Matching against " + kIndex.Length + " items for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")" + " Sex:" + ASS_Enum.GetSexName(iSex) + "(" + iSex + ") Damage:" + abDamage)
 
 	Int i = 0

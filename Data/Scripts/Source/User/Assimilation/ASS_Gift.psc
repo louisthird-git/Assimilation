@@ -52,6 +52,8 @@ Group ModAssets
 		{Default Gifts}
 	FormList Property Assimilation_DDKeyList Auto Const Mandatory
 		{Devious Device Keys}
+	FormList Property Assimilation_GiftKeywords Auto Const Mandatory
+		{List of gift keywords}
 
 	ReferenceAlias Property Giftor Auto Const Mandatory
 		{The actor giving a gift to the player}
@@ -137,17 +139,21 @@ Actor Function SetActorRef(Actor akActor)
 	Return SetGiftor(akActor)
 EndFunction
 
-Function RemoveKeywords(Actor akActor = None)
+Bool Function SkipKeyword(Keyword akKeyword, Keyword[] akSkipped = None)
+	Return akSkipped != None && akSkipped.Find(akKeyword) >= 0
+EndFunction
+
+Function RemoveKeywords(Actor akActor = None, Keyword[] akSkipped = None)
 	If akActor == None
 		akActor = GetGiftor()
 	EndIf
-	If akActor != None
-		ASS_Util.ActorKeyword(akActor, AssimilationGiftorInitial, true)
-		ASS_Util.ActorKeyword(akActor, AssimilationGiftorCombat, true)
-		ASS_Util.ActorKeyword(akActor, AssimilationGiftorSex, true)
-		ASS_Util.ActorKeyword(akActor, AssimilationGiftorHelp, true)
-		ASS_Util.ActorKeyword(akActor, AssimilationGiftorTalk, true)
-	EndIf
+	ASS_Util.Debug(GetName() + ": Removing keywords")
+	Int i = 0
+	While i < Assimilation_GiftKeywords.GetSize()
+		Keyword k = Assimilation_GiftKeywords.GetAt(i) as Keyword
+		ASS_Util.ConditionalActorKeyword(!SkipKeyword(k, akSkipped), akActor, k, true)
+		i += 1
+	EndWhile
 EndFunction
 
 ; ======================================== EVENTS
@@ -168,8 +174,9 @@ Event OnQuestInit()
 EndEvent
 
 Event OnQuestShutdown()
-	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
 	ASS_Util.DetailedDebug(GetName() + ": Shutdown")
+	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
+	RemoveKeywords()
 EndEvent
 
 Event OnReset()
@@ -184,8 +191,8 @@ EndEvent
 
 Function GiveGift()
 	Actor kActor = GetGiftor()
-	If kActor == None || kActor.IsDead()
-		ASS_Util.Debug(GetName() + ": Faction gift skipped as Actor is none or dead")
+	If kActor == None
+		ASS_Util.Debug(GetName() + ": Faction gift skipped as Actor is none")
 		Return
 	EndIf
 
@@ -199,18 +206,23 @@ Function GiveGift()
 	If kActor.HasKeyword(AssimilationGiftorInitial)
 		ASS_Util.Debug(GetName() + ": Initial gift")
 		bInitial = true
+	Else
+		ASS_Util.Debug(GetName() + ": Repeat gift")
 	EndIf
 
 	Float fChance = ASS_Faction.GetAssimilatedRepPercent() * 100.0
 	ASS_Util.Debug(GetName() + ": Assimilated Reputation Percent Chance:" + fChance)
 
-	BadWeatherGearGift(fChance, bInitial)
-	HealthGift(fChance, bInitial)
+	BadWeatherGearGift(kActor, fChance, bInitial)
+	HealthGift(kActor, fChance, bInitial)
 
 	; adjust for faction rep
 	Int iGiftCount = GetGiftCount()
 	Int iIndex = 0
 	While iIndex < iGiftCount
+		If kActor.IsDead()
+			Return
+		EndIf
 		Int iType = Utility.RandomInt(1, 4)
 		If iType == 1
 			AidGift(kActor, false, 1)
@@ -248,80 +260,99 @@ FormList Function GetGiftList(Actor kActor = None)
 		kGiftList = Assimilation_DefaultGiftList
 	EndIf
 	If ASS_Deps.IsAdvancedNeeds76Available()
-		kGiftList.AddForm(ASS_Deps.Flashy_Weapon_Hatchet)
+		If kGiftList.Find(ASS_Deps.Flashy_Weapon_Hatchet) < 0
+			kGiftList.AddForm(ASS_Deps.Flashy_Weapon_Hatchet)
+		EndIf
 		If kActor != None && kActor.HasPerk(Scrapper01)
-			kGiftList.AddForm(ASS_Deps.Flashy_Weapon_Wrench)
+			If kGiftList.Find(ASS_Deps.Flashy_Weapon_Wrench) < 0
+				kGiftList.AddForm(ASS_Deps.Flashy_Weapon_Wrench)
+			EndIf
 		EndIf
 	EndIf
 	Return kGiftList
 EndFunction
 
 Int Function MiscGift(Actor akActor = None, Bool abCharge = true, Int aiCount = 1, FormList akList = None)
+	ASS_Util.DetailedDebug(GetName() + ": Start misc gift Charge:" + abCharge + " Count:" + aiCount)
 	Bool bSavedGifting = bGifting
 	bGifting = true
 	Int iCount = 0
-	If akActor != None
+	If akActor != None && !akActor.IsDead()
 		If akList == None
 			akList = GetGiftList(akActor)
 		EndIf
 		If akList != None
-			If ASS_Deps.IsWearingDeviousDevices(akActor)
-				akList.AddForm(Assimilation_DDKeyList.GetAt(Utility.RandomInt(0, Assimilation_DDKeyList.GetSize() - 1)))
+			Form kKey = None
+			If Assimilation_DDKeyList != None
+				kKey = Assimilation_DDKeyList.GetAt(Utility.RandomInt(0, Assimilation_DDKeyList.GetSize() - 1))
+			EndIf
+			If kKey != None && akList.Find(kKey) < 0
+				akList.AddForm(kKey)
 			EndIf
 			akActor.ModValue(AssimilationInfoGiftMiscAV, 1)
 			PlayerRef.ModValue(AssimilationInfoGiftMiscAV, 1)
-			iCount = RandomGift(akList, abCharge, aiCount)
+			iCount = RandomGift(akActor, akList, abCharge, aiCount)
 		EndIf
 	EndIf
 	bGifting = bSavedGifting
+	ASS_Util.DetailedDebug(GetName() + ": Finish misc gift Count:" + iCount)
 	Return iCount
 EndFunction
 
-Int Function FoodGift(Actor akActor, Bool abCharge = true, Int aiCount =1)
+Int Function FoodGift(Actor akActor = None, Bool abCharge = true, Int aiCount =1)
+	ASS_Util.DetailedDebug(GetName() + ": Start food gift Charge:" + abCharge + " Count:" + aiCount)
 	Bool bSavedGifting = bGifting
 	bGifting = true
 	Int iCount = 0
-	If akActor != None
+	If akActor != None && !akActor.IsDead()
 		akActor.ModValue(AssimilationInfoGiftFoodAV, 1)
 		PlayerRef.ModValue(AssimilationInfoGiftFoodAV, 1)
-		iCount = RandomGift(Assimilation_FoodGiftList, abCharge, aiCount)
+		iCount = RandomGift(akActor, Assimilation_FoodGiftList, abCharge, aiCount)
 	EndIf
 	bGifting = bSavedGifting
+	ASS_Util.DetailedDebug(GetName() + ": Finish food gift Count:" + iCount)
 	Return iCount
 EndFunction
 
-Int Function DrinkGift(Actor akActor, Bool abCharge = true, Int aiCount = 1)
+Int Function DrinkGift(Actor akActor = None, Bool abCharge = true, Int aiCount = 1)
+	ASS_Util.DetailedDebug(GetName() + ": Start drink gift Charge:" + abCharge + " Count:" + aiCount)
 	Bool bSavedGifting = bGifting
 	bGifting = true
 	Int iCount = 0
-	If akActor != None
+	If akActor != None && !akActor.IsDead()
 		akActor.ModValue(AssimilationInfoGiftDrinkAV, 1)
 		PlayerRef.ModValue(AssimilationInfoGiftDrinkAV, 1)
-		iCount = RandomGift(Assimilation_DrinkGiftList, abCharge, aiCount)
+		iCount = RandomGift(akActor, Assimilation_DrinkGiftList, abCharge, aiCount)
 	EndIf
 	bGifting = bSavedGifting
+	ASS_Util.DetailedDebug(GetName() + ": Finish drink gift Count:" + iCount)
 	Return iCount
 EndFunction
 
-Int Function AidGift(Actor akActor, Bool abCharge = true, Int aiCount = 1)
+Int Function AidGift(Actor akActor = None, Bool abCharge = true, Int aiCount = 1)
+	ASS_Util.DetailedDebug(GetName() + ": Start aid gift Charge:" + abCharge + " Count:" + aiCount)
 	Bool bSavedGifting = bGifting
 	bGifting = true
 	Int iCount = 0
-	If akActor != None
+	If akActor != None && !akActor.IsDead()
 		akActor.ModValue(AssimilationInfoGiftAidAV, 1)
 		PlayerRef.ModValue(AssimilationInfoGiftAidAV, 1)
-		iCount = RandomGift(Assimilation_AidGiftList, abCharge, aiCount)
+		iCount = RandomGift(akActor, Assimilation_AidGiftList, abCharge, aiCount)
 	EndIf
 	bGifting = bSavedGifting
+	ASS_Util.DetailedDebug(GetName() + ": Finish aid gift Count:" + iCount)
 	Return iCount
 EndFunction
 
-Int Function RandomGift(FormList akGiftList, Bool abCharge = true, Int aiCount = 1)
+Int Function RandomGift(Actor akActor, FormList akGiftList, Bool abCharge = true, Int aiCount = 1)
 	bGifting = true
 	Int iCapsNeeded = 0
 	If akGiftList != None && aiCount > 0
 		Int iIndex = 0
 		While iIndex < aiCount
+			If akActor != None && akActor.IsDead()
+				Return iCapsNeeded
+			EndIf
 			Int iAmount
 			Form kForm = ASS_Util.RandomForm(akGiftList)
 			If kForm == Caps001
@@ -342,7 +373,7 @@ Int Function RandomGift(FormList akGiftList, Bool abCharge = true, Int aiCount =
 				If abCharge
 					iCapsNeeded += Charge(kForm, iAmount)
 				EndIf
-				GiftItem(kForm, iAmount)
+				GiftItem(akActor, kForm, iAmount)
 			EndIf
 
 			iIndex += 1
@@ -354,7 +385,7 @@ Int Function RandomGift(FormList akGiftList, Bool abCharge = true, Int aiCount =
 	Return iCapsNeeded
 EndFunction
 
-Function BadWeatherGearGift(Float afChance, Bool abForce = false)
+Function BadWeatherGearGift(Actor akActor, Float afChance, Bool abForce = false)
 	If (ASS_Deps.IsGasMasksOfTheWastelandAvailable() || ASS_Deps.IsAdvancedNeeds2GasmasksAvailable() || ASS_Deps.IsAdvancedNeeds76Available()) && (abForce || ASS_Util.IsBadWeather() || ASS_Util.PercentPasses(afChance))
 		ASS_Util.Debug(GetName() + ": Gasmask & Filter gift given")
 		FormList kGasMasksList
@@ -366,7 +397,7 @@ Function BadWeatherGearGift(Float afChance, Bool abForce = false)
 		Bool bAdded = false
 		If PlayerRef.GetItemCount(kGasMasksList) == 0
 			Armor kGasMask = ASS_Util.RandomForm(kGasMasksList) as Armor
-			GiftItem(kGasMask)
+			GiftItem(akActor, kGasMask)
 			If ASS_Util.IsBadWeather()
 				PlayerRef.EquipItem(kGasMask)
 			EndIf
@@ -375,7 +406,7 @@ Function BadWeatherGearGift(Float afChance, Bool abForce = false)
 		If ASS_Deps.IsGasMasksOfTheWastelandAvailable() && PlayerRef.GetItemCount(ASS_Deps.GasMask_GearFilter) == 0
 			Int iFilterCount = GetRandomGiftCount()
 			iFilterCount = ASS_Faction.GetAssimilatedRepAmount(iFilterCount)
-			GiftItem(ASS_Deps.GasMask_GearFilter, iFilterCount + 1)
+			GiftItem(akActor, ASS_Deps.GasMask_GearFilter, iFilterCount + 1)
 			If ASS_Util.IsBadWeather()
 				PlayerRef.EquipItem(ASS_Deps.GasMask_GearFilter)
 			EndIf
@@ -389,10 +420,10 @@ Function BadWeatherGearGift(Float afChance, Bool abForce = false)
 	EndIf
 EndFunction
 
-Function HealthGift(Float afChance, Bool abForce = false)
+Function HealthGift(Actor akActor, Float afChance, Bool abForce = false)
 	If ASS_Deps.IsGetDirtyAvailable() && PlayerRef.GetItemCount(Soap) == 0 && (abForce || ASS_Util.PercentPasses(afChance))
 		ASS_Util.Debug(GetName() + ": Soap gift given")
-		GiftItem(Soap)
+		GiftItem(akActor, Soap)
 		ASS_Message.Show(112)
 	Else
 		ASS_Util.Debug(GetName() + ": No Soap gift")
@@ -401,7 +432,7 @@ Function HealthGift(Float afChance, Bool abForce = false)
 	If ASS_Deps.IsAgonyAvailable()
 		If PlayerRef.GetItemCount(ASS_Deps.MK_SurgeryKit) == 0 && PlayerRef.GetItemCount(ASS_Deps.MK_FirstAidKit) == 0 && (abForce || ASS_Util.PercentPasses(afChance))
 			ASS_Util.Debug(GetName() + ": Surgery Kit gift given")
-			GiftItem(ASS_Deps.MK_SurgeryKit)
+			GiftItem(akActor, ASS_Deps.MK_SurgeryKit)
 			ASS_Message.Show(129)
 		Else
 			ASS_Util.Debug(GetName() + ": No Surgery Kit gift")
@@ -412,7 +443,7 @@ Function HealthGift(Float afChance, Bool abForce = false)
 	ASS_Util.Debug(GetName() + ": Player Rads:" + fRads)
 	If PlayerRef.GetItemCount(RadAway) == 0 && fRads > 0.0 && (abForce || ASS_Util.PercentPasses(afChance))
 		ASS_Util.Debug(GetName() + ": RadAway gift given")
-		GiftPotion(RadAway)
+		GiftPotion(akActor, RadAway)
 		ASS_Message.Show(106)
 	Else
 		ASS_Util.Debug(GetName() + ": No RadAway gift")
@@ -423,7 +454,7 @@ Function HealthGift(Float afChance, Bool abForce = false)
 	ASS_Util.Debug(GetName() + ": Player Health:" + fHealth + " Base:" + fBase)
 	If PlayerRef.GetItemCount(Stimpak) == 0 && fHealth < fBase && (abForce || ASS_Util.PercentPasses(afChance))
 		ASS_Util.Debug(GetName() + ": Stimpak gift given")
-		GiftPotion(Stimpak)
+		GiftPotion(akActor, Stimpak)
 		ASS_Message.Show(107)
 	Else
 		ASS_Util.Debug(GetName() + ": No Stimpak gift")
@@ -494,7 +525,7 @@ Int Function GetRandomAmount(String asMinSetting, String asMaxSetting)
 	Return Math.Max(1, Utility.RandomInt(ASS_Util.IntSetting(asMinSetting), ASS_Util.IntSetting(asMaxSetting))) as Int
 EndFunction
 
-Function GiftItem(Form akForm, Int aiAmount = 1)
+Function GiftItem(Actor akActor, Form akForm, Int aiAmount = 1)
 	If aiAmount <= 0
 		Return
 	EndIf
@@ -502,6 +533,9 @@ Function GiftItem(Form akForm, Int aiAmount = 1)
 		ASS_Util.Debug(GetName() + ": Gifted " + aiAmount + " caps")
 		Game.GivePlayerCaps(aiAmount)
 	Else
+		If akActor != None && akActor.IsDead()
+			Return
+		EndIf
 		ASS_Util.Debug(GetName() + ": Gifted " + aiAmount + " " + akForm.GetName())
 		ObjectReference kGift = PlayerRef.PlaceAtMe(akForm, aiAmount, false, true, true)
 		If kGift != None && kGift.IsBoundGameObjectAvailable()
@@ -511,6 +545,9 @@ Function GiftItem(Form akForm, Int aiAmount = 1)
 	EndIf
 EndFunction
 
-Function GiftPotion(Potion akPotion)
+Function GiftPotion(Actor akActor, Potion akPotion)
+	If akActor != None && akActor.IsDead()
+		Return
+	EndIf
 	PlayerRef.AddItem(akPotion)
 EndFunction

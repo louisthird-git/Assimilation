@@ -88,6 +88,8 @@ Group ModAssets
 		{Err...24?}
 	Int Property StealTimeout Auto Const Mandatory
 		{The timeout for stealing}
+	Int Property LateOverseerDoneStage Auto Const Mandatory
+		{the success done stage for late to overseer quest}
 EndGroup
 
 Group ConditionalVariables
@@ -127,6 +129,41 @@ Bool bCheckHelpSuccess = false
 Bool bSaveMarker = false
 Bool bShuttingDown = false
 Actor kLastPunisher
+
+; Hit Squad settings
+Bool bRealHandcuffsEnabled
+Int iMaxVisitDays
+Int iMaxLateDays
+Int iMaxLastChanceDays
+Int iTheftCapsPercentOverseer
+
+; ======================================== SETTINGS
+
+Function ReadSettings()
+	bRealHandcuffsEnabled = ASS_Util.BoolSetting("bRealHandcuffs:Overseer")
+	iMaxVisitDays = ASS_Util.BoundedIntSetting("iMaxVisitDays:Overseer", 1, MaxVisit)
+	iMaxLateDays = ASS_Util.BoundedIntSetting("iMaxLateDays:Overseer", 1, MaxLate)
+	iMaxLastChanceDays = ASS_Util.BoundedIntSetting("iMaxLastChanceDays:Overseer", 1, MaxLastChance)
+	iTheftCapsPercentOverseer = ASS_Util.IntSetting("iTheftCapsPercentOverseer:Theft")
+EndFunction
+
+Function SettingChange(String id)
+	If id == "bRealHandcuffs:Overseer" || id == "iMaxVisitDays:Overseer" || id == "iMaxLateDays:Overseer" || id == "iMaxLastChanceDays:Overseer" || id == "iTheftCapsPercentOverseer:Theft"
+		ReadSettings()
+	EndIf
+EndFunction
+
+Function Update()
+	; Nothing to do for now
+EndFunction
+
+Function RefreshOnInit()
+	ReadSettings()
+EndFunction
+
+Function RefreshOnLoad()
+	ReadSettings()
+EndFunction
 
 ; ======================================== REFERENCES
 
@@ -175,28 +212,31 @@ Bool Function GetSaveMarker()
 EndFunction
 
 Function SetCollarFlags(Actor akActor = None, Actor akOverseer = None, Bool abEquipCollar = false)
-	If akActor == None
-		akActor = PlayerRef
-	EndIf
-
 	If !AssimilationQuest.IsRunning()
 		Return
 	EndIf
 
+	If akActor == None
+		akActor = PlayerRef
+	EndIf
+
 	Int iFaction = ASS_Assimilation.GetAssimilationInfo().pFaction
 
+	; determine if player needs a collar by chance roll and if they are already wearing a collar
 	Bool bCollarChancePasses = ASS_Util.OverseerCollarFactionChancePasses(iFaction)
 	Bool bHasCollar = HasCollar(akActor)
-	Bool bCollar = bHasCollar || bCollarChancePasses
+	Bool bCollar = !bHasCollar && bCollarChancePasses
 
+	; determine if player needs a collar from the Real Handcuffs mod
+	Bool bHasBaseGameCollar = HasBaseGameCollar(akActor)
 	Bool bHasRealHandcuffsCollar = HasRealHandcuffsCollar(akActor)
-	Bool bRealHandcuffsEnabled = ASS_Util.BoolSetting("bRealHandcuffs:Overseer")
 	Bool bRealHandcuffsAvailable = ASS_Deps.IsRealHandcuffsAvailable()
 	Bool bTheftRunning = AssimilationTheftQuest.IsRunning()
 	Bool bRealHandcuffsCollar = bRealHandcuffsEnabled && bRealHandcuffsAvailable && bTheftRunning && bCollarChancePasses && (!bHasCollar || bHasRealHandcuffsCollar)
 
-	ASS_Util.DetailedDebug(GetName() + ": CollarChancePasses:" + bCollarChancePasses + " HasCollar:" + bHasCollar + " HasRealHandcuffsCollar:" + bHasRealHandcuffsCollar + " Collar:" + bCollar + " RealHandcuffsEnabled:" + bRealHandcuffsEnabled + " RealHandcuffsAvailable:" + bRealHandcuffsAvailable + " TheftRunning:" + bTheftRunning + " RealHandcuffsCollar:" + bRealHandcuffsCollar)
+	ASS_Util.DetailedDebug(GetName() + ": CollarChancePasses:" + bCollarChancePasses + " HasCollar:" + bHasCollar + " HasBaseGameCollar:" + bHasBaseGameCollar + " HasRealHandcuffsCollar:" + bHasRealHandcuffsCollar + " Collar:" + bCollar + " RealHandcuffsEnabled:" + bRealHandcuffsEnabled + " RealHandcuffsAvailable:" + bRealHandcuffsAvailable + " TheftRunning:" + bTheftRunning + " RealHandcuffsCollar:" + bRealHandcuffsCollar)
 
+	; if quest is running then save the need for a collar or Real Handcuffs collar
 	If IsRunning()
 		Collar = bCollar
 		RealHandcuffsCollar = bRealHandcuffsCollar
@@ -222,16 +262,19 @@ EndEvent
 
 Event OnQuestInit()
 	ASS_Util.DetailedDebug(GetName() + ": Init")
+	ReadSettings()
 EndEvent
 
 Event OnQuestShutdown()
 	bShuttingDown = true
 	ASS_Util.DetailedDebug(GetName() + ": Shutdown")
 	If AssimilationOverseerPickQuest.IsRunning()
+		ASS_Util.DetailedDebug(GetName() + ": Stopping AssimilationOverseerPickQuest")
 		AssimilationOverseerPickQuest.Stop()
 	EndIf
 	If AssimilationOverseerLateQuest.IsRunning()
-		AssimilationOverseerLateQuest.Stop()
+		ASS_Util.DetailedDebug(GetName() + ": Stopping AssimilationOverseerLateQuest")
+		AssimilationOverseerLateQuest.SetStage(LateOverseerDoneStage)
 	EndIf
 EndEvent
 
@@ -254,6 +297,8 @@ Function StopOverseer()
 	Actor kOverseer = GetSavedOverseer()
 	If kOverseer == None
 		ASS_Util.Log(GetName() + ": ERROR: Stop with no overseer")
+	ElseIf kOverseer.IsDead()
+		ASS_Util.Log(GetName() + ": ERROR: Stop with dead overseer")
 	EndIf
 
 	Int iVisitDays = AssimilationOverseerDaysRemaining.GetValueInt()
@@ -282,6 +327,10 @@ Function StartOverseer()
 		ASS_Util.DetailedDebug(GetName() + ": Start with no overseer")
 		Return
 	EndIf
+	If kOverseer.IsDead()
+		ASS_Util.DetailedDebug(GetName() + ": Start with dead overseer")
+		Return
+	EndIf
 
 	AssimilationOverseerNonFactionKilledPlayerNeeded.SetValueInt(AssimilationInfoRepNonFactionKilledPlayer.GetValueInt() + AssimilationOverseerNonFactionKilledPlayerCount.GetValueInt())
 	SetObjectiveCompleted(6, false)
@@ -293,13 +342,8 @@ Function StartOverseer()
 	SetObjectiveFailed(8, false)
 	SetObjectiveDisplayed(8, true, true)
 
-	Int iMaxVisitDays = ASS_Util.BoundedIntSetting("iMaxVisitDays:Overseer", 1, MaxVisit)
 	AssimilationOverseerMaxVisitDays.SetValueInt(iMaxVisitDays)
-
-	Int iMaxLateDays = ASS_Util.BoundedIntSetting("iMaxLateDays:Overseer", 1, MaxLate)
 	AssimilationOverseerMaxLateDays.SetValueInt(iMaxLateDays)
-
-	Int iMaxLastChanceDays = ASS_Util.BoundedIntSetting("iMaxLastChanceDays:Overseer", 1, MaxLastChance)
 	AssimilationOverseerMaxLastChanceDays.SetValueInt(iMaxLastChanceDays)
 
 	Int iVisitDays = iMaxVisitDays
@@ -325,32 +369,32 @@ Function UpdateObjective()
 		Return
 	EndIf
 
-	Int iVisitDays = AssimilationOverseerDaysRemaining.GetValueInt()
-	Int iLateDays = AssimilationOverseerDaysLate.GetValueInt()
+	Int iVisit = AssimilationOverseerDaysRemaining.GetValueInt()
+	Int iLate = AssimilationOverseerDaysLate.GetValueInt()
 
-	Int iMaxLateDays = AssimilationOverseerMaxLateDays.GetValueInt()
-	If iMaxLateDays < 1
-		iMaxLateDays = 1
+	Int iMaxLate = AssimilationOverseerMaxLateDays.GetValueInt()
+	If iMaxLate < 1
+		iMaxLate = 1
 	EndIf
-	Int iMaxLastChanceDays = AssimilationOverseerMaxLastChanceDays.GetValueInt()
-	If iMaxLastChanceDays < 1
-		iMaxLastChanceDays = 1
+	Int iMaxLastChance = AssimilationOverseerMaxLastChanceDays.GetValueInt()
+	If iMaxLastChance < 1
+		iMaxLastChance = 1
 	EndIf
 
-	ASS_Util.DetailedDebug(GetName() + ": Update Objective VisitDays:" + iVisitDays + " LateDays:" + iLateDays + " MaxLateDays:" + iMaxLateDays + " MaxLastChanceDays:" + iMaxLastChanceDays)
+	ASS_Util.DetailedDebug(GetName() + ": Update Objective Visit:" + iVisit + " Late:" + iLate + " MaxLate:" + iMaxLate + " MaxLastChance:" + iMaxLastChance)
 
 	Bool bRestart = false
 	Int iPreviousObjective = 0
 	Int iObjective = 0
 
 	; Check if late or not
-	If iLateDays > 0
-		If iLateDays > (iMaxLateDays + iMaxLastChanceDays)
+	If iLate > 0
+		If iLate > (iMaxLate + iMaxLastChance)
 			ASS_Util.DetailedDebug(GetName() + ": Overseer Last Chance Days Exceeded. Rewinding Assimilation and restarting Overseer.")
 			iObjective = 70
 			iPreviousObjective = 60
 			bRestart = true
-		ElseIf iLateDays > iMaxLateDays
+		ElseIf iLate > iMaxLate
 			ASS_Util.DetailedDebug(GetName() + ": Overseer Late Days Exceeded. Starting marker search for spawning reminder group.")
 			iObjective = 60
 			iPreviousObjective = 50
@@ -360,21 +404,21 @@ Function UpdateObjective()
 			Else
 				ASS_Util.DetailedDebug(GetName() + ": Reminder group chance did not pass.")
 			EndIf
-		ElseIf iLateDays > 1
+		ElseIf iLate > 1
 			iObjective = 50
 			iPreviousObjective = 40
-		ElseIf iLateDays == 1
+		ElseIf iLate == 1
 			iObjective = 40
 			iPreviousObjective = 30
 		EndIf
 	Else
-		If iVisitDays == 0
+		If iVisit == 0
 			iObjective = 30
 			iPreviousObjective = 20
-		ElseIf iVisitDays == 1
+		ElseIf iVisit == 1
 			iObjective = 20
 			iPreviousObjective = 10
-		ElseIf iVisitDays > 1
+		ElseIf iVisit > 1
 			iObjective = 10
 		EndIf
 	EndIf
@@ -441,6 +485,11 @@ Function UpdateOverseer()
 	Actor kOverseer = GetSavedOverseer()
 	If kOverseer == None
 		ASS_Util.Log(GetName() + ": ERROR: Update with no overseer")
+		Return
+	EndIf
+	If kOverseer.IsDead()
+		ASS_Util.Log(GetName() + ": ERROR: Update with dead overseer")
+		Return
 	EndIf
 
 	Int iVisitDays = AssimilationOverseerDaysRemaining.GetValueInt()
@@ -496,12 +545,17 @@ Function DecHelpSuccessCount()
 	UpdateCurrentInstanceGlobal(AssimilationOverseerHelpSuccessCount)
 EndFunction
 
-; ======================================== CONCEQUENCES
+; ======================================= CONSEQUENCES
 
 Function MiscGift()
 	Actor kOverseer = GetSavedOverseer()
 	If kOverseer == None
 		ASS_Util.Log(GetName() + ": ERROR: Gift with no overseer")
+		Return
+	EndIf
+	If kOverseer.IsDead()
+		ASS_Util.Log(GetName() + ": ERROR: Gift with dead overseer")
+		Return
 	EndIf
 	ASS_Gift.MiscGift(kOverseer, false, ASS_Gift.GetGiftCount())
 EndFunction
@@ -527,9 +581,13 @@ Function PunishAndStealMostExpensiveInventoryItem()
 	StealMostExpensiveInventoryItem()
 EndFunction
 
-Function StealMostExpensiveInventoryItem()
+Function StealMostExpensiveInventoryItem(Actor akActor = None)
+	Actor kPunisher = akActor
+	If kPunisher == None
+		kPunisher = GetSavedOverseer()
+	EndIf
 	If TheftAllowed()
-		ASS_Theft.StealMostExpensiveInventoryItem()
+		ASS_Theft.StealMostExpensiveInventoryItem(kPunisher)
 	EndIf
 EndFunction
 
@@ -544,12 +602,12 @@ Function PunishAndStealAllCaps()
 EndFunction
 
 Function StealCaps()
-	Float fPercent = ASS_Util.IntSetting("iTheftCapsPercentOverseer:Theft") as Float
-	ASS_Theft.StealCapsPercent(PlayerRef, fPercent)
+	Float fPercent = iTheftCapsPercentOverseer as Float
+	ASS_Theft.StealCapsPercent(GetSavedOverseer(), fPercent)
 EndFunction
 
 Function StealAllCaps()
-	ASS_Theft.StealCapsPercent(PlayerRef, 100.0)
+	ASS_Theft.StealCapsPercent(GetSavedOverseer(), 100.0)
 EndFunction
 
 Function PunishAndStealEverything()
@@ -559,7 +617,7 @@ EndFunction
 
 Function StealEverything()
 	If TheftAllowed()
-		ASS_Theft.StealRepeat(iSavedFaction)
+		ASS_Theft.StealRepeat(GetSavedOverseer(), iSavedFaction)
 	EndIf
 EndFunction
 
@@ -614,7 +672,7 @@ Function StopTorture()
 EndFunction
 
 Bool Function HasBaseGameCollar(Actor a)
-	WearingBaseGameCollar = a.GetItemCount(DLC04_ShockCollar) != 0
+	WearingBaseGameCollar = a.GetItemCount(DLC04_ShockCollar) != 0 && a.IsEquipped(DLC04_ShockCollar)
 	Return WearingBaseGameCollar
 EndFunction
 
@@ -629,6 +687,9 @@ Bool Function HasDeviousDevicesCollar(Actor a)
 EndFunction
 
 Bool Function HasCollar(Actor a = None)
+	If !a
+		Return false
+	EndIf
 	WearingCollar = HasBaseGameCollar(a) || HasRealHandcuffsCollar(a) || HasDeviousDevicesCollar(a)
 	Return WearingCollar
 EndFunction
@@ -651,9 +712,13 @@ EndFunction
 
 ObjectReference Function EquipBaseGameShockCollar(Actor akActor)
 	If akActor.GetItemCount(DLC04_ShockCollar) == 0
+		ASS_Util.DetailedDebug(GetName() + ": Adding base game shock collar")
+
 		; add one collar to inventory, not silent
 		akActor.AddItem(DLC04_ShockCollar, 1, false)
 	EndIf
+
+	ASS_Util.DetailedDebug(GetName() + ": Equipping base game shock collar")
 
 	; equip collar and make it so the collar cannot be removed, not silent
 	akActor.EquipItem(DLC04_ShockCollar, true, false)
@@ -662,6 +727,8 @@ ObjectReference Function EquipBaseGameShockCollar(Actor akActor)
 EndFunction
 
 Function UnequipBaseGameShockCollar(Actor akActor, ObjectReference akCollar = None)
+	ASS_Util.DetailedDebug(GetName() + ": Unequipping base game shock collar")
+
 	; unequip collar which can be re-equipped, not silent
 	If akCollar != None
 		akActor.UnequipItem(akCollar, false, false)
@@ -673,11 +740,17 @@ EndFunction
 ObjectReference Function EquipShockCollar(Actor akActor, Actor akOverseer, Bool abCollar, Bool abRealHandcuffsCollar)
 	Bool bHasCollar = HasCollar(akActor)
 
+	ASS_Util.DetailedDebug(GetName() + ": Equipping shock collar. HasCollar:" + bHasCollar)
+
 	ObjectReference kCollar = None
 	If abCollar
 		If abRealHandcuffsCollar && AssimilationTheftQuest.IsRunning()
+			ASS_Util.DetailedDebug(GetName() + ": Equipping RealHandcuffs shock collar. RealHandcuffsCollar:" + abRealHandcuffsCollar)
+
 			kCollar = ASS_Deps.EquipShockCollar(akActor, ASS_Theft.GetContainer())
 			If akOverseer != None
+				ASS_Util.DetailedDebug(GetName() + ": Giving Overseer shock collar remote")
+
 				ASS_Deps.GiveShockCollarRemote(akOverseer)
 				If IsRunning()
 					RealHandcuffsRemote = true
@@ -693,6 +766,7 @@ ObjectReference Function EquipShockCollar(Actor akActor, Actor akOverseer, Bool 
 EndFunction
 
 Function UnequipShockCollar(Actor akActor, ObjectReference akCollar)
+	ASS_Util.DetailedDebug(GetName() + ": Unequipping shock collar")
 	If HasBaseGameCollar(akActor)
 		UnequipBaseGameShockCollar(akActor, akCollar)
 		ASS_Message.Show(191)
@@ -703,11 +777,19 @@ EndFunction
 
 Function SendReminderGroup(ObjectReference akSpawnMarker)
 	If AssimilationOverseerForceGreetScene.IsPlaying() || AssimilationOverseerLateQuest.IsRunning()
+		ASS_Util.DetailedDebug(GetName() + ": Overseer scene is running or Late Reminder group quest running")
 		Return
 	EndIf
 
 	ASS_Util.DetailedDebug(GetName() + ": Spawn Overseer Reminder Group at marker " + akSpawnMarker)
 
 	Alias_SpawnMarker.ForceRefTo(akSpawnMarker)
-	AssimilationOverseerLateQuest.Start()
+
+	Bool bStarted = AssimilationOverseerLateQuest.Start()
+	
+	ASS_Util.DetailedDebug(GetName() + ": Starting AssimilationOverseerLateQuest, success?" + bStarted)
+
+	If bStarted
+		Alias_SpawnMarker.ForceRefTo(akSpawnMarker)
+	EndIf
 EndFunction

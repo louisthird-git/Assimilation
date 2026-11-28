@@ -15,6 +15,7 @@ Group ModScripts
 	Assimilation:ASS_AssimilationCompanion Property ASS_AssimilationCompanion Auto Const Mandatory
 	Assimilation:ASS_API Property ASS_API Auto Const Mandatory
 	Assimilation:ASS_Greeting Property ASS_Greeting Auto Const Mandatory
+	Assimilation:ASS_PartnerTalk Property ASS_PartnerTalk Auto Const Mandatory
 EndGroup
 
 Group GameAssets
@@ -43,13 +44,6 @@ Group ModAssets
 	ReferenceAlias Property Alias_Partner8th Auto Const Mandatory
 	ReferenceAlias Property Alias_Partner9th Auto Const Mandatory
 	ReferenceAlias Property Alias_Partner10th Auto Const Mandatory
-
-	; assimilation features allowed
-	GlobalVariable Property AssimilationRelocate Auto Const Mandatory
-	GlobalVariable Property AssimilationTheft Auto Const Mandatory
-	GlobalVariable Property AssimilationOverseer Auto Const Mandatory
-	GlobalVariable Property AssimilationDismiss Auto Const Mandatory
-	GlobalVariable Property AssimilationReward Auto Const Mandatory
 
 	Faction Property AssimilationDoctorVendorFaction Auto Const Mandatory
 		{Assimilation doctor vendor faction}
@@ -92,6 +86,8 @@ Group ModAssets
 
 	Int[] Property StuckStages Auto Const Mandatory
 		{stages where the quest is stuck}
+	Int Property DoneStage Auto Const Mandatory
+		{the done stage}
 	Int Property TooFarDistance Auto Const Mandatory
 		{Distance where it is too far to talk}
 
@@ -104,16 +100,6 @@ Group ModAssets
 		{min number of actors}
 	Int Property MaxActors Auto Const Mandatory
 		{max number of actors}
-
-	Int Property SexDurationMin Auto Const Mandatory
-		{min duration for sex allowed}
-	Int Property SexDurationMax Auto Const Mandatory
-		{max duration for sex allowed}
-
-	Int Property FurnitureRadiusMin Auto Const Mandatory
-		{min search radius for furniture during sex allowed}
-	Int Property FurnitureRadiusMax Auto Const Mandatory
-		{max search radius for furiture during sex allowed}
 
 	Int Property HelpWaitCount Auto Const Mandatory
 		{wait count for Help Quests to start}
@@ -171,6 +157,7 @@ Group ConditionalVariables
 		{Start a repay scenario via Help or Romance or Other}
 	Bool Property Gifting Auto Conditional
 		{Getting gift}
+	Bool Property Nevermind Auto Conditional
 EndGroup
 
 Struct HelpQuest
@@ -238,6 +225,7 @@ EndGroup
 Actor kSavedPartner = None
 Int iCapsNeeded = 0
 Quest kHelpQuest = None
+Bool bRemoveKeywords = False
 
 ; ========================================
 
@@ -333,7 +321,7 @@ Event Assimilation:ASS_Greeting.OnForceGreetTimeout(Assimilation:ASS_Greeting ak
 EndEvent
 
 Event OnQuestInit()
-	ASS_Util.DetailedDebug(GetName() + ": Init")
+	ASS_Util.Debug(GetName() + ": Init")
 
 	ResetSpeechChallenges()
 
@@ -356,13 +344,11 @@ Event OnQuestInit()
 
 	StartRepay = false
 	iCapsNeeded = 0
-
 	StartedHelp = false
 	HelpQuestPicked = -1
-
 	Gifting = false
 
-	If PlayerDesperate && (DoctorAllowed || a.IsInFaction(DialogueDoctorsFaction)) ; no dialogue options available
+	If PlayerDesperate && (DoctorAllowed || (a && a.IsInFaction(DialogueDoctorsFaction))) ; no dialogue options available
 		IncreaseLockedGameDays()
 		ASS_Message.Show(158)
 		Stop()
@@ -370,17 +356,19 @@ Event OnQuestInit()
 EndEvent
 
 Event OnQuestShutdown()
-	ASS_Util.DetailedDebug(GetName() + ": Shutdown")
+	ASS_Util.Debug(GetName() + ": Shutdown")
 	UnregisterForRemoteEvent(PlayerRef, "OnLocationChange")
 	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
+	RemoveKeywords()
+	PartnerCount = 0
 EndEvent
 
 Event OnReset()
-	ASS_Util.DetailedDebug(GetName() + ": Reset")
+	ASS_Util.Debug(GetName() + ": Reset")
 EndEvent
 
 Event OnStageSet(int auiStageID, int auiItemID)
-	ASS_Util.DetailedDebug(GetName() + ": Stage Set " + auiStageID)
+	ASS_Util.Debug(GetName() + ": Stage Set " + auiStageID)
 EndEvent
 
 Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
@@ -412,7 +400,7 @@ EndFunction
 
 Function TooFar()
 	Actor a = GetPartner()
-	If a == None || a.GetDistance(PlayerRef) > TooFarDistance
+	If IsRunning() && GetStage() != DoneStage && (a == None || a.GetDistance(PlayerRef) > TooFarDistance)
 		StopOnTooFarAway()
 	EndIf
 EndFunction
@@ -459,22 +447,15 @@ Function StopOnStuckDialogue()
 EndFunction
 
 Function RemoveKeywords(Actor a = None)
+	If !bRemoveKeywords
+		Return
+	EndIf
 	If a == None
 		a = GetPartner()
 	EndIf
 	If a != None
-		ASS_Util.ActorKeyword(a, AssimilationChat, true)
-		ASS_Util.ActorKeyword(a, AssimilationProstitution, true)
 		ASS_Gift.RemoveKeywords(a)
-		Keyword[] k = None
-		If StartedHelp
-			k = new Keyword[2]
-			k[1] = AssimilationHelp
-		Else
-			k = new Keyword[1]
-		EndIf
-		k[0] = AssimilationPartner
-		ASS_Main.RemoveKeywords(a, k)
+		ASS_Main.RemoveKeywords(a)
 	EndIf
 EndFunction
 
@@ -525,13 +506,13 @@ EndFunction
 
 Function ClearAllDoctors()
 	Actor a
-	Int i = 0
 	Int n = Doctors.GetCount()
+	Int i = n - 1
 	ASS_Util.Debug(GetName() + ": Reverting " + n + " Actors added to DialogueDoctorsFaction")
-	While i < n
+	While i >= 0
 		a = Doctors.GetAt(i) as Actor
 		ClearDoctor(a)
-		i += 1
+		i -= 1
 	EndWhile
 EndFunction
 
@@ -553,18 +534,19 @@ Bool Function IsNewDoctorAllowed()
 	Actor a
 
 	Bool bFound = false
-	Int i = 0
 	Int n = Doctors.GetCount()
-	While i < n
+	Int i = n - 1
+	While i >= 0
 		a = Doctors.GetAt(i) as Actor
-		If a.GetCurrentLocation().IsSameLocation(loc)
+		Location dLoc = a.GetCurrentLocation()
+		If dLoc && dLoc.IsSameLocation(loc)
 			If !a.Is3dLoaded() || a.IsDisabled() || a.IsDead()
 				ClearDoctor(a)
 			Else
 				bFound = true
 			EndIf
 		EndIf
-		i += 1
+		i -= 1
 	EndWhile
 	If bFound
 		Return false   ; if already a valid doctor created at this location then do not create another doctor
@@ -614,33 +596,34 @@ Function Chat()
 	
 	Bool bAssimilated = ASS_Faction.Assimilated()
 	If bAssimilated && a.HasKeyword(AssimilationChat)
-		ASS_Util.DetailedDebug(GetName() + ": Chat increases the assimilated player reputation")
+		ASS_Util.Debug(GetName() + ": Chat increases the assimilated player reputation")
 		ASS_Faction.UpdateRepSupport()
 		ASS_Message.Show(166)
 	Else
-		ASS_Util.DetailedDebug(GetName() + ": Chat does not increase the reputation Assimilated:" + bAssimilated + " AssimilationChat:" + a.HasKeyword(AssimilationChat))
+		ASS_Util.Debug(GetName() + ": Chat does not increase the reputation Assimilated:" + bAssimilated + " AssimilationChat:" + a.HasKeyword(AssimilationChat))
 	EndIf
+	bRemoveKeywords = True
 EndFunction
 
 ; ======================================== HELP
 
 Function HelpAny()
-	ASS_Util.DetailedDebug(GetName() + ": Help Any")
+	ASS_Util.Debug(GetName() + ": Help Any")
 	PickHelpQuest(0)
 EndFunction
 
 Function HelpFetch()
-	ASS_Util.DetailedDebug(GetName() + ": Help Fetch")
+	ASS_Util.Debug(GetName() + ": Help Fetch")
 	PickHelpQuest(1)
 EndFunction
 
 Function HelpDeliver()
-	ASS_Util.DetailedDebug(GetName() + ": Help Deliver")
+	ASS_Util.Debug(GetName() + ": Help Deliver")
 	PickHelpQuest(2)
 EndFunction
 
 Function HelpEliminate()
-	ASS_Util.DetailedDebug(GetName() + ": Help Eliminate")
+	ASS_Util.Debug(GetName() + ": Help Eliminate")
 	PickHelpQuest(3)
 EndFunction
 
@@ -650,6 +633,7 @@ Function StartHelpQuest()
 		ASS_Util.Debug("Talk: Help Quest does not have a partner")
 		Return
 	EndIf
+	ASS_PartnerTalk.SetupHelpKeywords(HelpQuestPicked)
 
 	Int f = GetFactionEnum(a)
 	String n = "Invalid"
@@ -670,7 +654,7 @@ Function StartHelpQuest()
 	If kHelpQuest != None
 		Bool bStarted = kHelpQuest.Start()
 		If bStarted
-			ASS_Util.Debug(GetName() + ": ERROR: Help Quest Pos:" + HelpQuestPicked + " was started.")
+			ASS_Util.Debug(GetName() + ": Help Quest Pos:" + HelpQuestPicked + " was started.")
 		Else
 			ASS_Util.Debug(GetName() + ": ERROR: Help Quest Pos:" + HelpQuestPicked + " could not be started.")
 		EndIf
@@ -687,8 +671,8 @@ Function WaitForHelpQuestToStart()
 	EndIf
 	Int f = GetFactionEnum(a)
 
-	ASS_Util.DetailedDebug(GetName() + ": Waiting for Help Quest Name:[" + kHelpQuest.GetName() + "] to start")
 	If kHelpQuest != None
+		ASS_Util.Debug(GetName() + ": Waiting for Help Quest Name:[" + kHelpQuest.GetName() + "] to start")
 		Int i = 0
 		While i < HelpWaitCount
 			If kHelpQuest.IsRunning()
@@ -697,8 +681,10 @@ Function WaitForHelpQuestToStart()
 				ASS_Faction.IncHelpStarted(f)
 				ASS_API.SHB(kHelpQuest)
 				Float fAmount = ASS_Util.BoundedFloatSetting("fHelpLockedGameHours:Talk", LockedMin, LockedMax)
-				kHelpQuestInfo[HelpQuestPicked].pUnlockGameDays = GameDaysPassed.GetValue() + (fAmount / 24.0)
-				ASS_Util.DetailedDebug(GetName() + ": Help Quest Name:[" + kHelpQuest.GetName() + "] running")
+				If HelpQuestPicked >= 0
+					kHelpQuestInfo[HelpQuestPicked].pUnlockGameDays = GameDaysPassed.GetValue() + (fAmount / 24.0)
+				EndIf
+				ASS_Util.Debug(GetName() + ": Help Quest Name:[" + kHelpQuest.GetName() + "] running")
 				Return
 			EndIf
 			Utility.Wait(HelpWaitTime)
@@ -725,6 +711,10 @@ Function PickHelpQuest(Int t)
 	Float rep = ASS_Faction.GetAssimilatedRepPercent() * 100
 	Int f = GetFactionEnum(a)
 	Int[] idx = GetIndex(f)
+	If idx == None
+		ASS_Util.Debug(GetName() + ": ERROR: No index")
+		Return
+	EndIf
 
 	ASS_Util.Debug(GetName() + ": Help Evaluating " + idx.Length + " element database. Type:" + t + " Sex:" + sex + " Faction:" + ASS_Enum.GetFactionName(f) + "(" + f + ")")
 
@@ -802,7 +792,7 @@ Function StopAllHelpQuests()
 EndFunction
 
 Function StopHelpQuest(Quest q, Int f)
-	ASS_Util.DetailedDebug(GetName() + ": Stopping Help Quest:" + q.GetName())
+	ASS_Util.Debug(GetName() + ": Stopping Help Quest:" + q.GetName())
 	PlayerRef.ModValue(AssimilationInfoHelpFailureAV, 1)
 	PlayerRef.ModValue(AssimilationInfoHelpFinishedAV, 1)
 	If f >= 0
@@ -817,11 +807,15 @@ Function StopHelpQuest(Quest q, Int f)
 EndFunction
 
 Function FinishHelpQuestSuccess(Quest q, Actor a)
-	ASS_Util.DetailedDebug(GetName() + ": Success Help Quest:" + q.GetName())
+	ASS_Util.Debug(GetName() + ": Success Help Quest:" + q.GetName())
 	PlayerRef.ModValue(AssimilationInfoHelpSuccessAV, 1)
+	Int i = ASS_Util.IntSetting("iHelpFinishPayback:Talk")
+	If i == 0 || i == 2
+		ASS_Faction.UpdatePaybackHelp()
+	EndIf
 	If a != None
 		ASS_Faction.IncHelpSuccess(GetFactionEnum(a))
-		Int i = ASS_Util.IntSetting("iHelpFinishAffect:Talk")
+		i = ASS_Util.IntSetting("iHelpFinishAffect:Talk")
 		If i == 0 || i == 2
 			AffectActor(a)
 		EndIf
@@ -833,23 +827,16 @@ Function FinishHelpQuestSuccess(Quest q, Actor a)
 	EndIf
 EndFunction
 
-Function AffectActor(Actor a)
-	ASS_Util.ActorKeyword(a, AssimilationPartner)
-	ASS_Util.ActorKeyword(a, AssimilationHelp)
-	Bool bRelocate = AssimilationRelocate.GetValue() as Bool
-	Bool bTheft = AssimilationTheft.GetValue() as Bool
-	Bool bOverseer = AssimilationOverseer.GetValue() as Bool
-	Bool bDismiss = AssimilationDismiss.GetValue() as Bool
-	Bool bReward = AssimilationReward.GetValue() as Bool
-	ASS_Main.AffectActor(a, bRelocate, bTheft, bOverseer, bDismiss, bReward)
-EndFunction
-
 Function FinishHelpQuestFailure(Quest q, Actor a)
-	ASS_Util.DetailedDebug(GetName() + ": Failed Help Quest:" + q.GetName())
+	ASS_Util.Debug(GetName() + ": Failed Help Quest:" + q.GetName())
 	PlayerRef.ModValue(AssimilationInfoHelpFailureAV, 1)
+	Int i = ASS_Util.IntSetting("iHelpFinishPayback:Talk")
+	If i == 1 || i == 2
+		ASS_Faction.UpdatePaybackHelp()
+	EndIf
 	If a != None
 		ASS_Faction.IncHelpFailure(GetFactionEnum(a))
-		Int i = ASS_Util.IntSetting("iHelpFinishAffect:Talk")
+		i = ASS_Util.IntSetting("iHelpFinishAffect:Talk")
 		If i == 1 || i == 2
 			AffectActor(a)
 		EndIf
@@ -859,12 +846,11 @@ Function FinishHelpQuestFailure(Quest q, Actor a)
 EndFunction
 
 Function FinishHelpQuest(Quest q, Actor a, Int aiStatus = 0)
-	ASS_Util.DetailedDebug(GetName() + ": Finishing Help Quest:" + q.GetName())
+	ASS_Util.Debug(GetName() + ": Finishing Help Quest:" + q.GetName())
 	PlayerRef.ModValue(AssimilationInfoHelpFinishedAV, 1)
 	If a != None
 		ASS_Faction.IncHelpFinished(GetFactionEnum(a))
-		ASS_Util.ActorKeyword(a, AssimilationPartner, true)
-		ASS_Util.ActorKeyword(a, AssimilationHelp, true)
+		RemoveKeywords(a)
 	EndIf
 	If aiStatus == 0
 		ASS_API.SHE(q)
@@ -873,6 +859,12 @@ Function FinishHelpQuest(Quest q, Actor a, Int aiStatus = 0)
 	ElseIf aiStatus == 2
 		ASS_API.SHEF(q)
 	EndIf
+EndFunction
+
+Function AffectActor(Actor a)
+	ASS_Util.ActorKeyword(a, AssimilationPartner)
+	ASS_Util.ActorKeyword(a, AssimilationHelp)
+	ASS_Main.AffectActor(a)
 EndFunction
 
 Int Function GetFactionEnum(Actor a)
@@ -890,45 +882,48 @@ EndFunction
 ; ======================================== GIFT
 
 Function FoodGift()
-	Gifting = true
-	CapsNeededMessage("food", ASS_Gift.FoodGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
+	ASS_Util.Debug(GetName() + ": Start food")
+	PostGift("food", ASS_Gift.FoodGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
 EndFunction
 
 Function DrinkGift()
-	Gifting = true
-	CapsNeededMessage("drink", ASS_Gift.DrinkGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
+	ASS_Util.Debug(GetName() + ": Start drink")
+	PostGift("drink", ASS_Gift.DrinkGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
 EndFunction
 
 Function AidGift()
-	Gifting = true
-	CapsNeededMessage("aid", ASS_Gift.AidGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
+	ASS_Util.Debug(GetName() + ": Start aid")
+	PostGift("aid", ASS_Gift.AidGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
 EndFunction
 
 Function MiscGift()
-	Gifting = true
-	CapsNeededMessage("misc", ASS_Gift.MiscGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
+	ASS_Util.Debug(GetName() + ": Start misc")
+	PostGift("misc", ASS_Gift.MiscGift(GetPartner(), true, ASS_Gift.GetGiftCount()))
 EndFunction
 
-Function CapsNeededMessage(String s, Int i)
+Function PostGift(String s, Int i)
+	String p = GetName() + ": PostGift "
+	ASS_Util.Debug(p + "Start "+ s + " CapsNeeded:" + i)
+
+	If !Gifting
+		ASS_Util.Debug(p + "called while not gifting")
+		Return
+	EndIf
+
+	Gifting = false
+	bRemoveKeywords = True
+
 	If i > 0
 		StartRepay = true
 		iCapsNeeded = i
-		ASS_Util.DetailedDebug(GetName() + ": " + i + " caps needed for " + s + " gift")
+		ASS_Util.Debug(p + i + " caps needed for " + s + " gift")
 		ASS_Message.Show(163, i)
+		SetStage(150)
+	Else
+		SetStage(400)
 	EndIf
-	Gifting = false
-EndFunction
 
-Bool Function WaitForGiftToFinish()
-	Int i = 0
-	While i < GiftWaitCount
-		If !Gifting
-			Return true
-		EndIf
-		Utility.Wait(GiftWaitTime)
-		i += 1
-	EndWhile
-	Return false
+	ASS_Util.Debug(p + "Finish "+ s)
 EndFunction
 
 Function RewindAssimilation()
@@ -936,20 +931,22 @@ Function RewindAssimilation()
 EndFunction
 
 Function StealMostExpensiveInventoryItem()
-	ASS_Theft.StealMostExpensiveInventoryItem()
+	ASS_Theft.StealMostExpensiveInventoryItem(GetPartner())
 EndFunction
 
 Function RepayWithInventory()
+	Actor a = GetPartner()
+
 	String s = GetName() + ": Inventory Repay: "
 	If !TheftQuest.IsRunning()
-		ASS_Util.DetailedDebug(s + "Theft Quest not running")
+		ASS_Util.Debug(s + "Theft Quest not running")
 		iCapsNeeded = 0
 		Return
 	EndIf
 
 	Form[] items = PlayerRef.GetInventoryItems()
 	If items.Length == 0
-		ASS_Util.DetailedDebug(s + "No inventory items")
+		ASS_Util.Debug(s + "No inventory items")
 		ASS_Message.Show(164)
 		iCapsNeeded = 0
 		Return
@@ -957,21 +954,24 @@ Function RepayWithInventory()
 
 	Form[] sortedItems = ASS_Util.QuickSortGoldValue(items, 0, items.Length - 1)
 	If sortedItems.Length == 0
-		ASS_Util.DetailedDebug(s + "No sorted inventory items")
+		ASS_Util.Debug(s + "No sorted inventory items")
 		ASS_Message.Show(164)
 		iCapsNeeded = 0
 		Return
 	EndIf
 
 	; repay from most to least expensive item
-	ASS_Util.DetailedDebug(s + sortedItems.Length + " inventory items. CapsNeeded:" + iCapsNeeded)
+	ASS_Util.Debug(s + sortedItems.Length + " inventory items. CapsNeeded:" + iCapsNeeded)
 	Int i = sortedItems.Length - 1
 	While iCapsNeeded > 0 && i >= 0
 		Int n = PlayerRef.GetItemCount(sortedItems[i])
 		Int j = 0
 		While iCapsNeeded > 0 && j < n
 			iCapsNeeded -= sortedItems[i].GetGoldValue()
-			ASS_Theft.MoveItemToContainer(PlayerRef, sortedItems[i], None, false)
+			If a != None && a.IsDead()
+				Return
+			EndIf
+			ASS_Theft.MoveItemToContainer(a, PlayerRef, sortedItems[i], None, false)
 			j += 1
 		EndWhile
 		i -= 1
@@ -998,18 +998,17 @@ Actor[] Function GetActors(Int n)
 	AddActor(arr, n, Alias_Partner8th.GetActorRef())
 	AddActor(arr, n, Alias_Partner9th.GetActorRef())
 	AddActor(arr, n, Alias_Partner10th.GetActorRef())
-	ASS_Util.DetailedDebug(GetName() + ": Sex Actors:" + arr)
 	Return arr
 EndFunction
 
 Function AddActor(Actor[] arr, Int n, Actor a)
-	If arr.Length < n && !a.IsDead() && !ASS_Deps.IsActorBusy(a)
+	If a && arr.Length < n && !a.IsDead() && !ASS_Deps.IsActorBusy(a)
 		arr.Add(a)
 	EndIf
 EndFunction
 
 Actor[] Function RandomlySwap(Actor[] a)
-	If Utility.RandomInt(0, 1) == 1
+	If a.Length > 1 && Utility.RandomInt(0, 1) == 1
 		Actor temp = a[1]
 		a[1] = a[0]
 		a[0] = temp
@@ -1021,29 +1020,61 @@ Actor[] Function SwapActors(Int n)
 	Return RandomlySwap(GetActors(n))
 EndFunction
 
-Function StartRomance()
-	If StartingHug
-		StartAnimation(SwapActors(2), 3)
-	ElseIf StartingKiss
-		StartAnimation(SwapActors(2), 2)
-	ElseIf StartingPlease
-		StartAnimation(GetActors(2), 1)
-	ElseIf StartingSex
-		StartAnimation(SwapActors(2), 0)
-	ElseIf StartingThreesome
-		StartAnimation(GetActors(3), 0)
-	ElseIf StartingMultiple
-		StartAnimation(GetActors(11), 5)  ; multiple partners possibly aggressive
-	ElseIf StartingProstitution
-		ProstitutionCharge()
-		StartAnimation(SwapActors(2), 6)  ; prostitution possibly aggressive
-	Else
-		StartMasturbation()
-	EndIf
+Function StartHug()
+	StartAnimation(SwapActors(2), 3)
+EndFunction
+
+Function StartKiss()
+	StartAnimation(SwapActors(2), 2)
+EndFunction
+
+Function StartPlease()
+	StartAnimation(GetActors(2), 1)
+EndFunction
+
+Function StartSex()
+	StartAnimation(SwapActors(2), 0)
+EndFunction
+
+Function StartThreesome()
+	StartAnimation(GetActors(3), 0)
+EndFunction
+
+Function StartMultiple()
+	StartAnimation(GetActors(11), 5)  ; possibly aggressive
+EndFunction
+
+Function StartProstitution()
+	ProstitutionCharge()
+	StartAnimation(SwapActors(2), 6)  ; prostitution possibly aggressive
 EndFunction
 
 Function StartMasturbation()
+	ASS_Util.DetailedDebug(GetName() + ": Starting Oanism")
 	StartAnimation(GetActors(1), 4)
+EndFunction
+
+Function StartRomanceScene()
+	If Nevermind
+		Return
+	EndIf
+	If StartingHug
+		StartHug()
+	ElseIf StartingKiss
+		StartKiss()
+	ElseIf StartingPlease
+		StartPlease()
+	ElseIf StartingThreesome
+		StartThreesome()
+	ElseIf StartingMultiple
+		StartMultiple()
+	ElseIf StartingProstitution
+		StartProstitution()
+	ElseIf StartingMasturbation
+		StartMasturbation()
+	ElseIf StartingSex
+		StartSex()
+	EndIf
 EndFunction
 
 Function ProstitutionCharge()
@@ -1052,8 +1083,8 @@ Function ProstitutionCharge()
 	Int b = ASS_Util.IntSetting("iSexProstitutionBase:Talk")
 	Int r = (b * ASS_Faction.GetRepPercent(f)) as Int
 	Int c = (b * (PlayerRef.GetValue(Game.GetCharismaAV()) / 10)) as Int
-	Int x = PlayerRef.GetLevel() ; player level
-	Int y = a.GetLevel() ; partner level
+	Float x = PlayerRef.GetLevel() as Float; player level
+	Float y = a.GetLevel() as Float ; partner level
 	Int lvl
 	If x > y
 		lvl = (b * (1 - (y / x))) as Int
@@ -1073,8 +1104,10 @@ Function NevermindPenalty()
 EndFunction
 
 Function StartAnimation(Actor[] akActors, Int aiType)
-	Int d = ASS_Util.BoundedIntSetting("iSexDuration:Talk", SexDurationMin, SexDurationMax)
-	Int r = ASS_Util.BoundedIntSetting("iSexFurnitureRadius:Talk", FurnitureRadiusMin, FurnitureRadiusMax)
+	ASS_Util.Debug(GetName() + ": Sex Actors:" + akActors + " Type:" + aiType)
+	ASS_PartnerTalk.SetupSexKeywords(aiType)
+	Int d = ASS_Util.IntSetting("iSexDuration:Talk")
+	Int r = ASS_Util.IntSetting("iSexFurnitureRadius:Talk")
 	Bool f = ASS_Util.BoolSetting("bSexUseFurniture:Talk")
 	ASS_Main.StartAnimation(akActors, aiType, d, r, f)
 EndFunction

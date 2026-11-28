@@ -10,6 +10,8 @@ Group ModScripts
 		{Dependencies script}
 	Assimilation:ASS_Main Property ASS_Main Auto Const Mandatory
 		{Main script}
+	Assimilation:ASS_Faction Property ASS_Faction Auto Const Mandatory
+		{Faction script}
 	Assimilation:ASS_Theft Property ASS_Theft Auto Const Mandatory
 		{Theft script}
 	Assimilation:ASS_Behavior Property ASS_Behavior Auto Const Mandatory
@@ -58,10 +60,11 @@ Group ModAssets
 		{Behavior wait stage}
 	Int Property BehaviorEndingStage Auto Const Mandatory
 		{Behavior ending stage}
-	Float Property StopBehaviorDelay Auto Const Mandatory
-		{Delay before stopping the Behavior quest}
+
 	Float Property StealingDelay Auto Const Mandatory
 		{the delay between checks if the Theft stealing is done}
+	Int Property StealingWaitCount Auto Const Mandatory
+		{the number of times to wait for stealing to finish}
 
 	Int Property StartingStage Auto Const Mandatory
 		{the quest starting stage}
@@ -77,16 +80,6 @@ Group ModAssets
 		{the minimum number of actors}
 	Int Property MaxActors Auto Const Mandatory
 		{the maximum number of actors}
-
-	Int Property SexDurationMin Auto Const Mandatory
-		{the minimum duration for sex allowed}
-	Int Property SexDurationMax Auto Const Mandatory
-		{the maximum duration for sex allowed}
-
-	Int Property FurnitureRadiusMin Auto Const Mandatory
-		{the minimum search radius for furniture during sex allowed}
-	Int Property FurnitureRadiusMax Auto Const Mandatory
-		{the maximum search radius for furiture during sex allowed}
 EndGroup
 
 Group ConditionalVariables
@@ -165,6 +158,46 @@ EndGroup
 
 Actor kSavedPartner = None
 Int iSavedFaction = -1
+Bool bInitialized = false
+Bool bStopping = false
+Bool bStopAfterRomance = false
+
+; Ending settings
+Bool bSameAlwaysOccurs
+Bool bEnable
+Bool bEnableEndings
+Int iDuration
+Int iFurnitureRadius
+Bool bUseFurniture
+
+; ======================================== SETTINGS
+
+Function ReadSettings()
+	bSameAlwaysOccurs = ASS_Util.BoolSetting("bSameAlwaysOccurs:Endings")
+	bEnable = ASS_Util.BoolSetting("bEnable:General")
+	bEnableEndings = ASS_Util.BoolSetting("bEnable:Endings")
+	iDuration = ASS_Util.IntSetting("iSexDuration:Endings")
+	iFurnitureRadius = ASS_Util.IntSetting("iSexFurnitureRadius:Endings")
+	bUseFurniture = ASS_Util.BoolSetting("bSexUseFurniture:Endings")
+EndFunction
+
+Function SettingChange(String id)
+	If id == "bEnable:General" || id == "bEnable:Endings" || id == "bSameAlwaysOccurs:Endings" || id == "iSexDuration:Endings" || id == "iSexFurnitureRadius:Endings" || id == "bSexUseFurniture:Endings"
+		ReadSettings()
+	EndIf
+EndFunction
+
+Function Update()
+	; Nothing to do for now
+EndFunction
+
+Function RefreshOnInit()
+	ReadSettings()
+EndFunction
+
+Function RefreshOnLoad()
+	ReadSettings()
+EndFunction
 
 ; ========================================
 
@@ -281,26 +314,35 @@ Event Assimilation:ASS_API.OnRomanceEnd(Assimilation:ASS_API akSender, Var[] akA
 	Bool bMasturbation = akArgs[7] as Bool
 	Bool bSameFaction = kActor != None && akSender.SameAssimilatedFaction(kActor)
 
-	akSender.DetailedDebug(GetName() + ": Received CustomEvent OnRomanceEnd Faction:" + iFaction + " Actor:" + kActor + " Sex:" + bSex + " Hug:" + bHug + " Kiss:" + bKiss + " Pose:" + bPose + " Masturbation:" + bMasturbation + " SameFaction:" + bSameFaction)
+	akSender.DetailedDebug(GetName() + ": Received CustomEvent OnRomanceEnd Faction:" + iFaction + " Actor:" + kActor + " Sex:" + bSex + " Hug:" + bHug + " Kiss:" + bKiss + " Pose:" + bPose + " Masturbation:" + bMasturbation + " SameFaction:" + bSameFaction + " StopAfterRomance:" + bStopAfterRomance)
 
 	; once romance is done stop this quest and behavior quest
-	If StartingEnding && StartedEnding && EndingPicked == 0
+	If bStopAfterRomance
 		StopQuest()
 	EndIf
 EndEvent
 
 Event Assimilation:ASS_Greeting.OnForceGreetTimeout(Assimilation:ASS_Greeting akSender, Var[] akArgs)
-	StopOnStuckDialogue()
+	ASS_Util.Debug(GetName() + ": ForceGreet timeout occurred")
+	StopQuest()
 EndEvent
 
 Event OnQuestInit()
-	ASS_Behavior.ResetWait()
+	If bInitialized || bStopping
+		Return
+	EndIf
+	bInitialized = true
 
+	StartingEnding = false
+	StartedEnding = false
+	EndingPicked = -1
+
+	ReadSettings()
 	InitMatchArray()
 	ResetSpeechChallenges()
 
 	TheftRunning = AssimilationTheftQuest.IsRunning()
-	RomanceEnabled = ASS_Util.BoolSetting("bSexEnable:Talk")
+	RomanceEnabled = ASS_Util.BoolSetting("bSexEnable:Endings")
 	SexAttributes = ASS_Deps.IsSexAttributesAvailable()
 	PlayerDesperate = ASS_Deps.IsDesperate(PlayerRef)
 	PlayerSlut = ASS_Deps.IsSlut(PlayerRef)
@@ -312,11 +354,14 @@ Event OnQuestInit()
 
 	ASS_API.DetailedDebug(GetName() + ": Registering for CustomEvent OnRomanceEnd")
 	RegisterForCustomEvent(ASS_API, "OnRomanceEnd")
-
-	ASS_Behavior.ResetWait()
 EndEvent
 
 Event OnQuestShutdown()
+	If bStopping
+		Return
+	EndIf
+	bStopping = true
+
 	ASS_Util.DetailedDebug(GetName() + ": Shutdown")
 	UnregisterForRemoteEvent(PlayerRef, "OnLocationChange")
 	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
@@ -331,7 +376,6 @@ EndEvent
 
 Event OnStageSet(int auiStageID, int auiItemID)
 	ASS_Util.DetailedDebug(GetName() + ": Stage Set " + auiStageID)
-	ASS_Behavior.ResetWait()
 EndEvent
 
 Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
@@ -343,39 +387,92 @@ EndEvent
 
 ; ======================================== UTILITY
 
-Function WaitForStealing()
-	While !ASS_Theft.IsStealing()
+Bool Function SameAlways(Int aiFaction)
+	Return ASS_Faction.Assimilated() && aiFaction == ASS_Faction.GetAssimilatedFactionEnum() && bSameAlwaysOccurs
+EndFunction
+
+Bool Function StartEnding(Actor akActor)
+	ASS_Util.Debug(GetName() + ": Entered StartEnding for Actor:" + akActor)
+	Bool bRunning = IsRunning()
+	If !bEnable || !bEnableEndings || bRunning || akActor == None
+		ASS_Util.Debug(GetName() + ": Skip Ending due to settings. Enable:" + bEnable + " EnableEndings:" + bEnableEndings + " Running:" + bRunning + " Actor:" + akActor)
+		StopQuest()
+		Return False
+	Else
+		Int iFaction = ASS_Util.DetermineFaction(akActor)
+		If SameAlways(iFaction) || ASS_Util.EndingFactionChancePasses(iFaction)
+			ASS_Util.Debug(GetName() + ": Start Ending for Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ") Actor:" + akActor)
+			Bool bStarted = Start()
+			ASS_Util.Debug(GetName() + ": Attempted to start Ending quest, success? " + bStarted)
+			If !ASS_Util.WaitForQuestToStart(Self)
+				ASS_Util.Debug(GetName() + ": ERROR: Ending quest did not fully initialize.")
+				StopQuest()
+				Return False
+			Else
+				ASS_Util.DetailedDebug(GetName() + ": Ending quest was started.")
+				Return True
+			EndIf
+		Else
+			ASS_Util.Debug(GetName() + ": Ending faction chance setting failed for Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ") Actor:" + akActor)
+			StopQuest()
+			Return False
+		EndIf
+	EndIf
+EndFunction
+
+Bool Function WaitForStealing()
+	Int i = 0
+	Int n = StealingWaitCount
+
+	Utility.Wait(StealingDelay)
+
+	While ASS_Theft.IsStealing() && i < n
 		Utility.Wait(StealingDelay)
+		i += 1
 	EndWhile
-	While ASS_Theft.IsStealing()
-		Utility.Wait(StealingDelay)
-	EndWhile
+
+	If ASS_Theft.IsStealing()
+		ASS_Util.Debug(GetName() + ": WaitForStealing() timed out")
+		Return false
+	EndIf
+
+	Return true
 EndFunction
 
 Function StopQuest()
-	ASS_Behavior.ResetWait()
+	ASS_Util.DetailedDebug(GetName() + ": Stopping Ending quest")
 
-	Utility.Wait(StopBehaviorDelay)
-
-	If AssimilationBehaviorQuest.GetStage() == BehaviorAffectStage
-		AssimilationBehaviorQuest.SetStage(BehaviorWaitStage)
+	If AssimilationBehaviorQuest.IsRunning()
+		ASS_Util.DetailedDebug(GetName() + ": Behavior quest running")
+		If AssimilationBehaviorQuest.GetStage() == BehaviorAffectStage
+			AssimilationBehaviorQuest.SetStage(BehaviorWaitStage)
+		Else
+			AssimilationBehaviorQuest.SetStage(BehaviorEndingStage)
+		EndIf
 	Else
-		AssimilationBehaviorQuest.SetStage(BehaviorEndingStage)
+		ASS_Util.DetailedDebug(GetName() + ": Behavior quest not running")
 	EndIf
 
-	SetStage(EndingStage)
+	If IsRunning()
+		ASS_Util.DetailedDebug(GetName() + ": Ending quest running")
+		SetStage(EndingStage)
+	Else
+		ASS_Util.DetailedDebug(GetName() + ": Ending quest not running")
+	EndIf
 EndFunction
 
 Function StopOnTooFarAway()
 	ASS_Util.Debug(GetName() + ": Partner is too far away at Stage:" + GetStage())
-	SetStage(EndingStage)
+	StopQuest()
 EndFunction
 
 Function StopOnStuckDialogue()
 	Int iStage = GetStage()
 	If StuckStages.Find(iStage) >= 0
 		ASS_Util.Debug(GetName() + ": Partner dialogue is stuck at Stage:" + iStage)
-		SetStage(EndingStage)
+		StopQuest()
+	Else
+		ASS_Util.DetailedDebug(GetName() + ": Partner dialogue is not at stuck Stage:" + iStage)
 	EndIf
 EndFunction
 
@@ -391,7 +488,6 @@ Function AddPartnerAsBehaviorCombatant()
 EndFunction
 
 Function UpdateForRomance()
-	ASS_Behavior.ResetWait()
 	EndingPicked = 0
 	AddPartnerAsBehaviorCombatant()
 EndFunction
@@ -410,16 +506,15 @@ Function InitMatchArray()
 EndFunction
 
 Function StartGoodEnding()
-	ASS_Behavior.ResetWait()
-
 	StartingEnding = true
 	EndingPicked = 0
-
 	Actor kActor = GetPartner()
+
 	Int iFaction = GetSavedFaction()
 
 	ASS_API.SEB(iFaction, kActor, EndingPicked)
 
+	bStopAfterRomance = true
 	StartConsensual()
 
 	StartedEnding = true
@@ -428,12 +523,13 @@ Function StartGoodEnding()
 EndFunction
 
 Function StartRapeEnding()
-	ASS_Behavior.ResetWait()
 	StartBadEnding(0)
 EndFunction
 
 Function StartBadEnding(Int abEnding = -1)
-	ASS_Behavior.ResetWait()
+	If bStopping
+		Return
+	EndIf
 
 	If abEnding >= 0
 		EndingPicked = abEnding
@@ -453,16 +549,15 @@ Function StartBadEnding(Int abEnding = -1)
 
 	ASS_API.SEB(iFaction, kActor, EndingPicked)
 
-	ASS_Behavior.ResetWait()
-
 	If EndingPicked == 0
+		bStopAfterRomance = true
 		StartNonConsensual()
 	ElseIf EndingPicked == 1
 		If TheftRunning
-			ASS_Theft.StealRepeat(iFaction)
+			ASS_Theft.StealRepeat(kActor, iFaction)
 			WaitForStealing()
 		Else
-			ASS_Theft.StealCapsPercent(PlayerRef, 100.0)
+			ASS_Theft.StealCapsPercent(kActor, 100.0)
 		EndIf
 		StopQuest()
 	ElseIf EndingPicked == 2
@@ -482,9 +577,11 @@ Function StartBadEnding(Int abEnding = -1)
 EndFunction
 
 Function PickBadEnding(Bool abForce = false)
-	ASS_Behavior.ResetWait()
-
 	EndingPicked = -1
+
+	If bStopping
+		Return
+	EndIf
 
 	Actor kActor = GetPartner()
 	If !kActor
@@ -495,6 +592,10 @@ Function PickBadEnding(Bool abForce = false)
 	Int iFaction = GetSavedFaction()
 	Int iSex = ASS_Util.GetPlayerSex()
 	Int[] kIndex = GetIndex(iFaction)
+
+	If kIndex == None
+		Return
+	EndIf
 
 	ASS_Util.Debug(GetName() + ": Evaluating " + kIndex.Length + " element database. Sex:" + iSex + " Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ")")
 
@@ -529,13 +630,12 @@ Function PickBadEnding(Bool abForce = false)
 	EndWhile
 
 	If n == 0
+		EndingPicked = -1
 		ASS_Util.Debug(GetName() + ": Found no matches.")
 	Else
 		EndingPicked = kIndex[kMatches[Utility.RandomInt(0, n-1)]]
 		ASS_Util.Debug(GetName() + ": Found " + n + " matches and EndingPicked:" + EndingPicked + " Ending " + kEndings[EndingPicked].pName + " was randomly picked.")
 	EndIf
-
-	ASS_Behavior.ResetWait()
 EndFunction
 
 ; ======================================== ROMANCE
@@ -554,18 +654,17 @@ Actor[] Function GetActors(Int n)
 	AddActor(arr, n, Alias_Partner8th.GetActorRef())
 	AddActor(arr, n, Alias_Partner9th.GetActorRef())
 	AddActor(arr, n, Alias_Partner10th.GetActorRef())
-	ASS_Util.DetailedDebug(GetName() + ": Sex Actors:" + arr)
 	Return arr
 EndFunction
 
 Function AddActor(Actor[] arr, Int n, Actor a)
-	If arr.Length < n && !a.IsDead() && !ASS_Deps.IsActorBusy(a)
+	If a && arr.Length < n && !a.IsDead() && !ASS_Deps.IsActorBusy(a)
 		arr.Add(a)
 	EndIf
 EndFunction
 
 Actor[] Function RandomlySwap(Actor[] akActors)
-	If Utility.RandomInt(0, 1) == 1
+	If akActors.Length > 1 && Utility.RandomInt(0, 1) == 1
 		Actor temp = akActors[1]
 		akActors[1] = akActors[0]
 		akActors[0] = temp
@@ -628,16 +727,14 @@ EndFunction
 Function StartRape()
 	UpdateForRomance()
 	If RomanceEnabled
-		StartAnimation(RandomlySwap(GetActors(2)), 6)
+		StartAnimation(RandomlySwap(GetActors(2)), 5)
 	EndIf
 EndFunction
 
 Function StartAnimation(Actor[] akActors, Int aiType)
+	ASS_Util.DetailedDebug(GetName() + ": Sex Actors:" + akActors + " Type:" + aiType)
 	UpdateForRomance()
 	If RomanceEnabled
-		Int iDuration = ASS_Util.BoundedIntSetting("iSexDuration:Endings", SexDurationMin, SexDurationMax)
-		Int iFurnitureRadius = ASS_Util.BoundedIntSetting("iSexFurnitureRadius:Endings", FurnitureRadiusMin, FurnitureRadiusMax)
-		Bool bUseFurniture = ASS_Util.BoolSetting("bSexUseFurniture:Endings")
 		ASS_Main.StartAnimation(akActors, aiType, iDuration, iFurnitureRadius, bUseFurniture)
 	EndIf
 EndFunction

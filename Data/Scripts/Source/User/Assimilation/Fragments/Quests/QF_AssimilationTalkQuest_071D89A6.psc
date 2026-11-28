@@ -13,6 +13,18 @@ kmyQuest.EvaluatePartnerPackage()
 EndFunction
 ;END FRAGMENT
 
+;BEGIN FRAGMENT Fragment_Stage_0150_Item_00
+Function Fragment_Stage_0150_Item_00()
+;BEGIN AUTOCAST TYPE Assimilation:ASS_Talk
+Quest __temp = self as Quest
+Assimilation:ASS_Talk kmyQuest = __temp as Assimilation:ASS_Talk
+;END AUTOCAST
+;BEGIN CODE
+kmyQuest.EvaluatePartnerPackage()
+;END CODE
+EndFunction
+;END FRAGMENT
+
 ;BEGIN FRAGMENT Fragment_Stage_0200_Item_00
 Function Fragment_Stage_0200_Item_00()
 ;BEGIN AUTOCAST TYPE Assimilation:ASS_Talk
@@ -32,8 +44,8 @@ Quest __temp = self as Quest
 Assimilation:ASS_Talk kmyQuest = __temp as Assimilation:ASS_Talk
 ;END AUTOCAST
 ;BEGIN CODE
-kmyQuest.StartRomance()
-SetStage(500)
+kmyQuest.StartRomanceScene()
+SetStage(400)
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -45,7 +57,6 @@ Quest __temp = self as Quest
 Assimilation:ASS_Talk kmyQuest = __temp as Assimilation:ASS_Talk
 ;END AUTOCAST
 ;BEGIN CODE
-kmyQuest.RemoveKeywords()
 SetStage(500)
 ;END CODE
 EndFunction
@@ -53,10 +64,6 @@ EndFunction
 
 ;BEGIN FRAGMENT Fragment_Stage_0500_Item_00
 Function Fragment_Stage_0500_Item_00()
-;BEGIN AUTOCAST TYPE Assimilation:ASS_Talk
-Quest __temp = self as Quest
-Assimilation:ASS_Talk kmyQuest = __temp as Assimilation:ASS_Talk
-;END AUTOCAST
 ;BEGIN CODE
 Stop()
 ;END CODE

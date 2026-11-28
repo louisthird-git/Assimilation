@@ -89,12 +89,20 @@ Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 	If kSpawnMarker != None
 		Float fCurrentDistance = kSpawnMarker.GetDistance(PlayerRef)
 		Float fSpawnDistance = ASS_Util.BoundedIntSetting("iReminderGroupDistance:Overseer", 1000, 10000) as Float
-		If  fCurrentDistance >= fSpawnDistance
-			ASS_Overseer.SendReminderGroup(kSpawnMarker)
-			kSpawnMarker = None
-		Else
+
+		If fCurrentDistance < fSpawnDistance
 			ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Spawn Marker not greater than " + fSpawnDistance + " at Distance:" + fCurrentDistance)
+			Return
 		EndIf
+
+		If PlayerRef.HasDetectionLOS(kSpawnMarker)
+			ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Spawn Marker still visible to player.")
+			Return
+		EndIf
+
+		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Spawning Reminder Group at marker:" + kSpawnMarker)
+		ASS_Overseer.SendReminderGroup(kSpawnMarker)
+		kSpawnMarker = None
 		Return
 	EndIf
 

@@ -23,11 +23,12 @@ EndGroup
 ;              RegisterForCustomEvent(ASS_API, "OnHairChanged")
 ;              ...
 ;              Event Assimilation:ASS_API.OnHairChanged(Assimilation:ASS_API akSender, Var[] akArgs)
-;                  If akArgs.Length == 2
+;                  If akArgs.Length == 3
 ;                      Int iFaction = akArgs[0] as Int
-;                      HeadPart kHeadPart = akArgs[1] as HeadPart  ; For objects, doing "as" and checking for None is faster then "Is" followed by "as"
+;                      Actor kActor = akArgs[1] as Actor
+;                      HeadPart kHeadPart = akArgs[2] as HeadPart  ; For objects, doing "as" and checking for None is faster then "Is" followed by "as"
 ;                      If kHeadPart != None
-;                          Debug.Notification("Hair changed for Faction:" + iFaction + " HeadPart:" + kHeadPart)
+;                          Debug.Notification("Hair changed for Faction:" + iFaction + " by Actor:" + kActor + " HeadPart:" + kHeadPart)
 ;                      EndIf
 ;                  EndIf
 ;              EndEvent
@@ -106,6 +107,12 @@ CustomEvent OnEndingEnd
 CustomEvent OnOverseerBegin
 CustomEvent OnOverseerUpdate
 CustomEvent OnOverseerEnd
+
+; Retribution
+CustomEvent OnRetributionIncrease
+CustomEvent OnForgivenessIncrease
+CustomEvent OnHitSquadBegin
+CustomEvent OnHitSquadEnd
 
 ; ======================================== PUBLIC API FUNCTIONS FOR CONSUMERS
 
@@ -263,35 +270,39 @@ EndFunction
 
 ; Theft
 
-Function SITB(Int aiFaction, ObjectReference akContainer)
+Function SITB(Int aiFaction, ObjectReference akContainer, Actor akActor)
 	ASS_Util.DetailedDebug("API: SendCustomEvent OnInitialTheftBegin")
-	Var[] kargs = new Var[2]
+	Var[] kargs = new Var[3]
 	kargs[0] = aiFaction
 	kargs[1] = akContainer
+	kargs[2] = akActor
 	SendCustomEvent("OnInitialTheftBegin", kargs)
 EndFunction
 
-Function SITE(Int aiFaction, ObjectReference akContainer)
+Function SITE(Int aiFaction, ObjectReference akContainer, Actor akActor)
 	ASS_Util.DetailedDebug("API: SendCustomEvent OnInitialTheftEnd")
-	Var[] kargs = new Var[2]
+	Var[] kargs = new Var[3]
 	kargs[0] = aiFaction
 	kargs[1] = akContainer
+	kargs[2] = akActor
 	SendCustomEvent("OnInitialTheftEnd", kargs)
 EndFunction
 
-Function SRTB(Int aiFaction, ObjectReference akContainer)
+Function SRTB(Int aiFaction, ObjectReference akContainer, Actor akActor)
 	ASS_Util.DetailedDebug("API: SendCustomEvent OnRepeatTheftBegin")
-	Var[] kargs = new Var[2]
+	Var[] kargs = new Var[3]
 	kargs[0] = aiFaction
 	kargs[1] = akContainer
+	kargs[2] = akActor
 	SendCustomEvent("OnRepeatTheftBegin", kargs)
 EndFunction
 
-Function SRTE(Int aiFaction, ObjectReference akContainer)
+Function SRTE(Int aiFaction, ObjectReference akContainer, Actor akActor)
 	ASS_Util.DetailedDebug("API: SendCustomEvent OnRepeatTheftEnd")
-	Var[] kargs = new Var[2]
+	Var[] kargs = new Var[3]
 	kargs[0] = aiFaction
 	kargs[1] = akContainer
+	kargs[2] = akActor
 	SendCustomEvent("OnRepeatTheftEnd", kargs)
 EndFunction
 
@@ -654,4 +665,41 @@ Function SOE(Int aiFaction, Actor akOverseer, Int aiVisitDays, Int aiLateDays)
 	kargs[2] = aiVisitDays
 	kargs[3] = aiLateDays
 	SendCustomEvent("OnOverseerEnd", kargs)
+EndFunction
+
+; Retribution
+
+Function SRI(Int aiFaction, Actor akActor, Float afAmount, Float afTotal)
+	ASS_Util.DetailedDebug("API: SendCustomEvent OnRetributionIncrease")
+	Var[] kargs = new Var[4]
+	kargs[0] = aiFaction
+	kargs[1] = akActor
+	kargs[2] = afAmount
+	kargs[3] = afTotal
+	SendCustomEvent("OnRetributionIncrease", kargs)
+EndFunction
+
+Function SFI(Int aiFaction, Float afAmount, Float afTotal)
+	ASS_Util.DetailedDebug("API: SendCustomEvent OnForgivenessIncrease")
+	Var[] kargs = new Var[3]
+	kargs[0] = aiFaction
+	kargs[1] = afAmount
+	kargs[2] = afTotal
+	SendCustomEvent("OnForgivenessIncrease", kargs)
+EndFunction
+
+Function SHSB(Int aiFaction, Int aiSize)
+	ASS_Util.DetailedDebug("API: SendCustomEvent OnHitSquadBegin")
+	Var[] kargs = new Var[2]
+	kargs[0] = aiFaction
+	kargs[1] = aiSize
+	SendCustomEvent("OnHitSquadBegin", kargs)
+EndFunction
+
+Function SHSE(Int aiFaction, Int aiSize)
+	ASS_Util.DetailedDebug("API: SendCustomEvent OnHitSquadEnd")
+	Var[] kargs = new Var[2]
+	kargs[0] = aiFaction
+	kargs[1] = aiSize
+	SendCustomEvent("OnHitSquadEnd", kargs)
 EndFunction

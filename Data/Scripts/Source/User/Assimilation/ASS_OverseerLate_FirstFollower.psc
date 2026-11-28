@@ -9,6 +9,11 @@ Group ModScripts
 		{Late Overseer script}
 EndGroup
 
+Group ModAssets
+	Int Property ActorDeathMessageNumber Auto Const Mandatory
+		{the message number when player kills actor}
+EndGroup
+
 Actor SavedActor = None
 
 Actor Function GetSavedActor()
@@ -29,7 +34,7 @@ EndEvent
 Event OnDeath(Actor akKiller)
 	Actor p = Game.GetPlayer()
 	If akKiller == p
-		ASS_Message.Show(195)
+		ASS_Message.Show(ActorDeathMessageNumber)
 		ASS_Overseer.RewindAssimilation()
 		ASS_LateOverseer.StartCombat(p)
 	EndIf

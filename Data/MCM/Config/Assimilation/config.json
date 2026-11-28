@@ -4742,6 +4742,15 @@
 					"type": "section"
 				},
 				{
+					"id":"bSexEnable:Endings",
+					"text":"Enable Romance",
+					"help":"Toggles whether romance scenarios can happen during endings",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
 					"id": "iSexDuration:Endings",
 					"text": "Romance Duration",
 					"help": "The number of seconds for romance animations (0=none)",
@@ -4777,7 +4786,601 @@
 			]
 		},
 		{
-			"pageDisplayName":"Gift",
+			"pageDisplayName":"Retribution",
+			"content":[
+				{
+					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
+					"html": true,
+					"type": "text"
+				},
+				{ "type":"spacer" },
+				{
+					"text": "This section configures the settings for retribution when the player kills others.",
+					"html": true,
+					"type": "text"
+				},
+				{
+					"id":"bEnable:Retribution",
+					"text":"Enable Retribution",
+					"help":"Toggles whether retribution occurs when the player kills the affecting partner",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Retribution Chances",
+					"type": "section"
+				},
+				{
+					"id":"iOccurs:Retribution",
+					"text": "Retribution Occurs",
+					"type": "stepper",
+					"help": "Toggles if retribution occurs never, always, or uses one of the faction chances below",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Chance", "Never", "Always"]
+					}
+				},
+				{
+					"id":"iRaider:Retribution",
+					"text": "Raider Chance",
+					"help": "The chance that retribution will occur for the Raider faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iGunner:Retribution",
+					"text": "Gunner Chance",
+					"help": "The chance that retribution will occur for the Gunner faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iChildrenOfAtom:Retribution",
+					"text": "Children of Atom Chance",
+					"help": "The chance that retribution will occur for the Children of Atom faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTriggermen:Retribution",
+					"text": "Triggermen Chance",
+					"help": "The chance that retribution will occur for the Triggermen faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iForged:Retribution",
+					"text": "Forged Chance",
+					"help": "The chance that retribution will occur for the Forged faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRailroad:Retribution",
+					"text": "Railroad Chance",
+					"help": "The chance that retribution will occur for the Railroad faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iBrotherhoodOfSteel:Retribution",
+					"text": "Brotherhood of Steel Chance",
+					"help": "The chance that retribution will occur for the Brotherhood of Steel faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iInstitute:Retribution",
+					"text": "Institute Chance",
+					"help": "The chance that retribution will occur for the Institute faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMinutemen:Retribution",
+					"text": "Minutemen Chance",
+					"help": "The chance that retribution will occur for the Minutemen faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iMutant:Retribution",
+					"text": "Super Mutant Chance",
+					"help": "The chance that retribution will occur for the Super Mutant faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iRustDevil:Retribution",
+					"text": "Rust Devil Chance",
+					"help": "The chance that retribution will occur for the Rust Devil faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iTrapper:Retribution",
+					"text": "Trapper Chance",
+					"help": "The chance that retribution will occur for the Trapper faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iOperator:Retribution",
+					"text": "Operator Chance",
+					"help": "The chance that retribution will occur for the Operator faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iPack:Retribution",
+					"text": "Pack Chance",
+					"help": "The chance that retribution will occur for the Pack faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iDisciple:Retribution",
+					"text": "Disciple Chance",
+					"help": "The chance that retribution will occur for the Disciple faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHubologist:Retribution",
+					"text": "Hubologist Chance",
+					"help": "The chance that retribution will occur for the Hubologist faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iAtomCat:Retribution",
+					"text": "Atom Cat Chance",
+					"help": "The chance that retribution will occur for the Atom Cat faction",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Retribution Settings",
+					"type": "section"
+				},
+				{
+					"id":"bRetributionMessages:Retribution",
+					"text":"Retribution Messages",
+					"help":"Toggles whether messages are displayed when retribution changes",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"fRetributionAmount:Retribution",
+					"text":"Retribution Amount",
+					"help":"The amount of retribution required per faction member killed when not assimilated",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.1,
+						"max": 3.0,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"bRetributionEnemies:Retribution",
+					"text":"Retribution for Enemies",
+					"help":"Toggles whether retribution is required for killing enemy faction members (BEWARE: ANY hostile NPC!!!)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bRetributionBosses:Retribution",
+					"text":"Retribution for Bosses",
+					"help":"Toggles whether additional retribution is required when player kills enemy BOSSES (hostile unique or higher-level NPCs)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bAssimilationEnemies:Retribution",
+					"text":"Assimilation Retribution Enemies",
+					"help":"Toggles whether an assimilated player requires additional retribution when killing ENEMY faction members",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bAssimilationFriends:Retribution",
+					"text":"Assimilation Retribution Friends",
+					"help":"Toggles whether an assimilated player requires retribution when killing YOUR OWN faction members",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"fAssimilationRetributionAmount:Retribution",
+					"text":"Assimilation Retribution Amount",
+					"help":"The amount of retribution required per faction member killed while assimilated",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.1,
+						"max": 3.0,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"bRetributionHitSquad:Retribution",
+					"text":"Retribution for Hit Squad Enemies",
+					"help":"Toggles whether any retribution is required for killing hit squad enemies (USE CAUTION: This is fine.)",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Forgiveness Settings",
+					"type": "section"
+				},
+				{
+					"id":"bForgivenessMessages:Retribution",
+					"text":"Forgiveness Messages",
+					"help":"Toggles whether messages are displayed when foregiveness changes",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"fForgivenessHours:Retribution",
+					"text":"Forgiveness Hours",
+					"help":"The number of game hours between giving faction forgiveness",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.5,
+						"max": 24.0,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fForgivenessAmount:Retribution",
+					"text":"Forgiveness Amount",
+					"help":"The base amount of forgiveness given each time",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.1,
+						"max": 5.0,
+						"step": 0.1,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fForgivenessMultiplier:Retribution",
+					"text":"Forgiveness Multiplier",
+					"help":"The forgiveness multiplier for your assimilated faction depending your reputation (4.0x and 50/100 rep = 2.0x)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1.0,
+						"max": 10.0,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fForgivenessKillGapHours:Retribution",
+					"text":"Kill Gap Hours",
+					"help":"Controls how strongly forgiveness accelerates with time since the last kill. Lower values increase the bonus sooner and higher values slow it down.",
+					"type": "slider",
+					"valueOptions": {
+						"min": 6.0,
+						"max": 72.0,
+						"step": 1.0,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Hit Squad Settings",
+					"type": "section"
+				},
+				{
+					"id":"bHitSquadStart:Retribution",
+					"text":"Hit Squad Start Message",
+					"help":"Toggles whether messages are displayed when a hit squad starts hunting you",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bHitSquadStartCount:Retribution",
+					"text":"Hit Squad Start Count Message",
+					"help":"Toggles whether start messages indicate the number of hit squad members hunting you",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bHitSquadKill:Retribution",
+					"text":"Hit Squad Kill Message",
+					"help":"Toggles whether messages are displayed when hit squad members are killed",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"bHitSquadKillCount:Retribution",
+					"text":"Hit Squad Kill Count Message",
+					"help":"Toggles whether kill messages indicate the number of hit squad members remaining",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"iHitSquadReminder:Retribution",
+					"text": "Hit Squad Reminder Message",
+					"help": "How many game hours will pass before being reminded that hit squad members are still hunting you (0=no reminder)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 24,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bHitSquadReminderCount:Retribution",
+					"text":"Hit Squad Reminder Count Message",
+					"help":"Toggles whether reminder messages indicate the number of hit squad members still hunting you",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id":"fHitSquadHours:Retribution",
+					"text":"Hit Squad Hours",
+					"help":"The number of game hours between non-assimilated factions requiring retribution sending a hit squad to kill you",
+					"type": "slider",
+					"valueOptions": {
+						"min": 6.0,
+						"max": 72.0,
+						"step": 1.0,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"iHitSquadMax:Retribution",
+					"text":"Hit Squad Maximum",
+					"help":"The maximum number of hit squad triads sent after the player",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 8,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{ "type":"spacer" },
+				{
+					"text": "Harrassment Settings",
+					"type": "section"
+				},
+				{
+					"id":"fKickoutThreshold:Retribution",
+					"text":"Kickout Threshold",
+					"help":"The accumulated retribution amount for your assimilated faction where they will kick you out",
+					"type": "slider",
+					"valueOptions": {
+						"min": 10.0,
+						"max": 200.0,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"fObservationHours:Retribution",
+					"text":"Observation Hours",
+					"help":"The number of game hours that assimilated faction members may observe you (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0.0,
+						"max": 24.0,
+						"step": 0.5,
+						"sourceType": "ModSettingFloat"
+					}
+				},
+				{
+					"id":"iHarrassCapsMin:Retribution",
+					"text":"Harrassment Minimum Caps Stolen",
+					"help":"The minimum number of caps stolen from the player during harrassment",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHarrassCapsMax:Retribution",
+					"text":"Harrassment Maximum Caps Stolen",
+					"help":"The maximum number of caps stolen from the player during harrassment",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iSevereHarrassCapsMin:Retribution",
+					"text":"Severe Harrassment Minimum Caps Stolen",
+					"help":"The minimum number of caps stolen from the player during severe harrassment",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"iHarrassCapsMax:Retribution",
+					"text":"Severe Harrassment Maximum Caps Stolen",
+					"help":"The maximum number of caps stolen from the player during severe harrassment",
+					"type": "slider",
+					"valueOptions": {
+						"min": 1,
+						"max": 1000,
+						"step": 1,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bSexEnable:Retribution",
+					"text":"Enable Romance",
+					"help":"Toggles whether romance scenarios can happen during harrassment",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType": "ModSettingBool"
+					}
+				},
+				{
+					"id": "iSexDuration:Retribution",
+					"text": "Romance Duration",
+					"help": "The number of seconds for romance animations (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 300,
+						"step": 10,
+						"sourceType": "ModSettingInt"
+					}
+				},
+				{
+					"id":"bSexUseFurniture:Retribution",
+					"text":"Use Furniture",
+					"help":"Toggles if furniture is used during romance animations",
+					"type":"switcher",
+					"valueOptions":{
+						"sourceType":"ModSettingBool"
+					}
+				},
+				{
+					"id": "iSexFurnitureRadius:Retribution",
+					"text": "Furniture Search Radius",
+					"help": "The radius used when searching for furniture to use during romance animations (0=none)",
+					"type": "slider",
+					"valueOptions": {
+						"min": 0,
+						"max": 2000,
+						"step": 50,
+						"sourceType": "ModSettingInt"
+					}
+				}
+			]
+		},
+		{
+			"pageDisplayName":"Gifts",
 			"content":[
 				{
 					"text": "<p align='center'><b><font size='24'>Assimilation</font></b><br/><font size='14'>The player is assimilated to a faction</font></p>",
@@ -5391,6 +5994,16 @@
 						"options": ["Success", "Failure", "Always", "Never"]
 					}
 				},
+				{
+					"id":"iHelpFinishPayback:Talk",
+					"text": "Payback After Help Finished",
+					"type": "stepper",
+					"help": "Toggles if the player receives payback after a Help Quest is finished",
+					"valueOptions": {
+						"sourceType": "ModSettingInt",
+						"options": ["Success", "Failure", "Always", "Never"]
+					}
+				},
 				{ "type":"spacer" },
 				{
 					"text": "Romance Chances",
@@ -5845,7 +6458,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckRunning"
 					}
 				},
@@ -5856,7 +6469,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckTalk"
 					}
 				},
@@ -5867,7 +6480,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckBehaviors"
 					}
 				},
@@ -5878,7 +6491,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckTheft"
 					}
 				},
@@ -5889,7 +6502,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckAssimilated"
 					}
 				},
@@ -5900,7 +6513,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckGift"
 					}
 				},
@@ -5911,7 +6524,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckCompanion01"
 					}
 				},
@@ -5922,7 +6535,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckCompanion02"
 					}
 				},
@@ -5933,7 +6546,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckEndings"
 					}
 				},
@@ -5944,8 +6557,52 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "CheckOverseer"
+					}
+				},
+				{
+					"text": "Overseer Late Running Check",
+					"help": "Checks if the Overseer Late Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "CheckOverseerLate"
+					}
+				},
+				{
+					"text": "Retribution Running Check",
+					"help": "Checks if the Retribution Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "CheckRetribution"
+					}
+				},
+				{
+					"text": "Hit Squad Running Check",
+					"help": "Checks if the Hit Squad Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "CheckHitSquad"
+					}
+				},
+				{
+					"text": "Observation Running Check",
+					"help": "Checks if the Observation Quest is currently running",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "CheckObservation"
 					}
 				},
 				{ "type":"spacer" },
@@ -5960,7 +6617,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "AffectHair"
 					}
 				},
@@ -5971,7 +6628,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "AffectApparel"
 					}
 				},
@@ -5982,7 +6639,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "AffectBody"
 					}
 				},
@@ -5993,7 +6650,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "AffectSkin"
 					}
 				},
@@ -6004,7 +6661,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "AffectFace"
 					}
 				},
@@ -6020,7 +6677,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "ResetToggle"
 					}
 				},
@@ -6031,7 +6688,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "ResetAssimilatedRep"
 					}
 				},		
@@ -6042,7 +6699,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "UnlockStolenGear"
 					}
 				},		
@@ -6053,7 +6710,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "FinishTalk"
 					}
 				},
@@ -6064,7 +6721,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "FinishBehaviors"
 					}
 				},				
@@ -6075,7 +6732,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "Unassimilate"
 					}
 				},				
@@ -6086,7 +6743,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "FinishCompanion01"
 					}
 				},
@@ -6097,7 +6754,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "FinishCompanion02"
 					}
 				},
@@ -6108,7 +6765,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "FinishEndings"
 					}
 				},				
@@ -6119,8 +6776,52 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "FinishOverseer"
+					}
+				},
+				{
+					"text": "Finish Overseer Late",
+					"help": "Force stops the Overseer Late Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "FinishOverseerLate"
+					}
+				},
+				{
+					"text": "Finish Retribution",
+					"help": "Force stops the Retribution Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "FinishRetribution"
+					}
+				},
+				{
+					"text": "Finish Hit Squad",
+					"help": "Force stops the Hit Squad Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "FinishHitSquad"
+					}
+				},
+				{
+					"text": "Finish Observation",
+					"help": "Force stops the Observation Quest",
+					"type": "button",
+					"action": {
+						"type": "CallFunction",
+						"form": "Assimilation.esp|01000F99",
+						"scriptName": "Assimilation:ASS_MCM",
+						"function": "FinishObservation"
 					}
 				},
 				{
@@ -6156,7 +6857,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "ClearDoctors"
 					}
 				},
@@ -6167,7 +6868,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "ClearResetableZones"
 					}
 				},
@@ -6178,7 +6879,7 @@
 					"action": {
 						"type": "CallFunction",
 						"form": "Assimilation.esp|01000F99",
-						"scriptName": "Assimilation:ASS_Main",
+						"scriptName": "Assimilation:ASS_MCM",
 						"function": "StopAllHelpQuests"
 					}
 				}

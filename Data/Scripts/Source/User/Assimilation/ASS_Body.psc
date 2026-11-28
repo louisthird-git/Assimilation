@@ -61,6 +61,11 @@ EndGroup
 Bool bChangingBody = false
 Int iBodyThinnerTimerId = 5551212
 
+Bool bSmokingCigarsAvailable = false
+Bool bCBBE = false
+Bool bFusionGirl = false
+Bool bLooksMenu = false
+
 ; Body settings
 Bool bEnable
 Bool bAreaNotifications
@@ -192,19 +197,33 @@ Function RefreshOnLoad()
 	StartOrStopBodyWalkingStandingStill(PlayerRef)
 EndFunction
 
+Event OnQuestInit()
+	ReadSettings()
+	bSmokingCigarsAvailable = ASS_Deps.IsSmokeableCigarsAvailable()
+	bCBBE = ASS_Deps.IsCBBEAvailable()
+	bFusionGirl = ASS_Deps.IsFusionGirlAvailable()
+	bLooksMenu = ASS_Deps.IsLooksMenuAvailable()
+	ASS_Util.DetailedDebug("Body: Replacer:" + iBodyReplacer + " CBBE:" + bCBBE + " FusionGirl:" + bFusionGirl + " LooksMenu:" + bLooksMenu)
+EndEvent
+
 ; ========================================
 
 Bool Function IsDepsAvailable()
-	Bool bCBBE = ASS_Deps.IsCBBEAvailable()
-	Bool bFusionGirl = ASS_Deps.IsFusionGirlAvailable()
-	Bool bLooksMenu = ASS_Deps.IsLooksMenuAvailable()
-	ASS_Util.DetailedDebug("Body: Replacer:" + iBodyReplacer + " CBBE:" + bCBBE + " FusionGirl:" + bFusionGirl + " LooksMenu:" + bLooksMenu)
 	Return (iBodyReplacer == 0 || iBodyReplacer == 1) && (bCBBE || bFusionGirl) && bLooksMenu
 EndFunction
 
 Function AffectFaction(Int aiFaction, Actor akSourceActor)
+	If ASS_Util.InvalidFaction(aiFaction, "Body.AffectFaction")
+		Return
+	EndIf
+
 	If !IsDepsAvailable()
 		ASS_Util.DetailedDebug("Body: Skip affect as dependencies not available")
+		Return
+	EndIf
+
+	If akSourceActor != None && akSourceActor.IsDead()
+		ASS_Util.DetailedDebug("Body: Skip affect as actor is dead")
 		Return
 	EndIf
 
@@ -405,7 +424,9 @@ Function ThinSwim(Actor a)
 EndFunction
 
 Function ThinSmoke(Actor a)
-	ThinBase(a, fBodySmoke)
+	If bSmokingCigarsAvailable
+		ThinBase(a, fBodySmoke)
+	EndIf
 EndFunction
 
 Function MuscularBase(Actor a, Float f)

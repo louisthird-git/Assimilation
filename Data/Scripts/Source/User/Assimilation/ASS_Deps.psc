@@ -103,6 +103,8 @@ Group PluginNames
 
 	String[] Property sPluginNames Auto Const Mandatory
 		{List of plugin names}
+	String[] Property sFO4StringUtilsNames Auto Const Mandatory
+		{List of supported FO4StringUtils DLL names}
 EndGroup
 
 Group OverlayFramework
@@ -327,6 +329,34 @@ EndFunction
 
 ; ========================================
 
+String[] Function GetF4SEPluginsLoaded(String[] p)
+	String s
+	String[] x = new String[0]
+	Int i = 0
+	While i < p.Length
+		s = " F4SE PLUG-IN: " + p[i]
+		If F4SE.GetPluginVersion(p[i]) != -1
+			x.Add(p[i])
+			s = "FOUND" + s
+		Else
+			S = "MISSING" + s
+		EndIf
+		ASS_Util.Debug(s)
+		i += 1
+	EndWhile
+	Return x
+EndFunction
+
+String[] Function GetFO4StringUtilsPluginsLoaded()
+	Return GetF4SEPluginsLoaded(sFO4StringUtilsNames)
+EndFunction
+
+Bool Function IsFO4StringUtilsInstalled()
+	Return GetFO4StringUtilsPluginsLoaded().Length > 0
+EndFunction
+
+; ========================================
+
 Bool Function IsSFTAvailable()
 	Return IsInstalled(ScriptedFaceTints)
 EndFunction
@@ -495,6 +525,10 @@ Bool Function GetRealHandcuffsForms()
 	Return ASS_Deps_RealHandcuffs.GetForms()
 EndFunction
 
+Bool Function IsRealHandcuffsItem(Armor a)
+	Return IsRealHandcuffsAvailable() && ASS_Deps_RealHandcuffs.IsItemRH(a)
+EndFunction
+
 Bool Function IsWearingRealHandcuffs(Actor akActor)
 	Return IsRealHandcuffsAvailable() && ASS_Deps_RealHandcuffs.IsWearingHandcuffs(akActor)
 EndFunction
@@ -634,6 +668,10 @@ Bool Function GetSexAttributesForms()
 	SexAttributes_Perk_Slut = F(0x1019452, SexAttributes) as Perk
 	SexAttributes_Perk_Desperate = F(0x101A38C, SexAttributes) as Perk
 	SexAttributes_Quest_Main = F(0x00000F99, SexAttributes) as Quest
+	If SexAttributes_Quest_Main == None
+		SexAttributes_Script_Main = None
+		Return False
+	EndIf
 	SexAttributes_Script_Main = SexAttributes_Quest_Main.CastAs("FPA:FPA_Main")
 	Return SexAttributes_Perk_Slut && SexAttributes_Perk_Desperate && SexAttributes_Quest_Main && SexAttributes_Script_Main
 EndFunction
@@ -756,7 +794,7 @@ Bool Function GetBoundInPublicForms()
 EndFunction
 
 Bool Function IsBoundInPublic()
-	Return IsBoundInPublicAvailable() && BIP_BoundQuest.IsRunning()
+	Return IsBoundInPublicAvailable() && BIP_BoundQuest != None && BIP_BoundQuest.IsRunning()
 EndFunction
 
 Bool Function StartBoundInPublic()

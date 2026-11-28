@@ -147,7 +147,16 @@ Function RefreshOnLoad()
 EndFunction
 
 Function InitMatchArray()
-	If kArmors == None
+	If kMatches == None || kMatches.Length != kApparel.Length
+		kMatches = new Int[kApparel.Length]
+		Int i = 0
+		While i < kApparel.Length
+			kMatches[i] = -1
+			i += 1
+		EndWhile
+	EndIf
+
+	If kArmors == None  || kArmors.Length != kApparel.Length
 		kArmors = new Armor[kApparel.Length]
 		Int i = 0
 		While i < kApparel.Length
@@ -165,10 +174,6 @@ Function InitPicks(Bool abForce = false)
 			Int n = MatchArmors(f, kArmors)
 			kPicks[f] = PickRandomArmor(n, true)
 			ASS_Util.DetailedDebug("Apparel: Cached Matches:" + n + " Armor:" + kPicks[f] + " for Faction:" + ASS_Enum.GetFactionName(f) + "(" + f + ")")
-			If AssimilationBehaviorQuest.IsRunning()
-				ASS_Util.Debug("Apparel: Behavior pick stop")
-				Return
-			EndIf
 		EndIf
 		f += 1
 	EndWhile
@@ -176,6 +181,10 @@ Function InitPicks(Bool abForce = false)
 EndFunction
 
 ; ======================================== EVENTS
+
+Event OnQuestInit()
+	ReadSettings()
+EndEvent
 
 Event OnTimer(int aiTimerID)
 	If aiTimerID == iPickTimerId
@@ -306,8 +315,17 @@ Int[] Function GetIndex(Int f)
 EndFunction
 
 Function AffectFaction(Int aiFaction, Actor akActor)
+	If ASS_Util.InvalidFaction(aiFaction, "Apparel.AffectFaction")
+		Return
+	EndIf
+
 	If IsLocked()
 		ASS_Util.DetailedDebug("Apparel: Affect skipped as still locked")
+		Return
+	EndIf
+
+	If akActor != None && akActor.IsDead()
+		ASS_Util.DetailedDebug("Apparel: Skip affect as actor is dead")
 		Return
 	EndIf
 
@@ -359,7 +377,13 @@ ApparelInfo Function ApplyArmor(ApparelInfo h)
 		h.pArmor = Game.GetFormFromFile(h.pFormId, h.pFilename) as Armor
 	EndIf
 	If !ActorHasArmor(PlayerRef, h.pArmor)
+		If h.pArmor == None
+			Return None
+		EndIf
 		PlayerRef.AddItem(h.pArmor, 1, true)
+	EndIf
+	If h.pArmor == None
+		Return None
 	EndIf
 	If !PlayerRef.IsEquipped(h.pArmor) && EquipArmor(h.pArmor)
 		Return h
@@ -388,6 +412,10 @@ Int Function PickRandomArmor(Int n, Bool p)
 EndFunction
 
 Int Function MatchArmors(Int aiFaction, Armor[] akArmors, Bool abDamage = false)
+	If ASS_Util.InvalidFaction(aiFaction, "MatchArmors")
+		Return 0
+	EndIf
+
 	If bMatching
 		ASS_Util.Debug("Apparel: Skip match as already matching")
 		Return 0
@@ -399,6 +427,12 @@ Int Function MatchArmors(Int aiFaction, Armor[] akArmors, Bool abDamage = false)
 
 	Int iSex = ASS_Util.GetPlayerSex()
 	Int[] kIndex = GetIndex(aiFaction)
+
+	If kIndex == None
+		bMatching = false
+		Return 0
+	EndIf
+
 	ASS_Util.Debug("Apparel: Matching against " + kIndex.Length + " items for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")" + " Sex:" + ASS_Enum.GetSexName(iSex) + "(" + iSex + ") Damage:" + abDamage)
 
 	Int i = 0
@@ -520,6 +554,9 @@ Bool Function IsInArmors(Armor[] akArmorList, Armor akArmor, Int aiArmorCount)
 EndFunction
 
 Bool Function ActorHasArmor(Actor akActor, Armor akArmor)
+	If akActor == None || akArmor == None
+		Return false
+	EndIf
 	Return akActor.GetItemCount(akArmor) != 0
 EndFunction
 

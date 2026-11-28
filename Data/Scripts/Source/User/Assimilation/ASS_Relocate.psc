@@ -134,12 +134,15 @@ Function RelocatePlayer(Faction akFaction, Int aiFaction)
 		ASS_Message.Show(182)
 		LocationInfo info = PickNewLocation(aiFaction)
 		If info != None && info.pRef != None
+			Location from = PlayerRef.GetCurrentLocation()
 			Location loc = info.pRef.GetCurrentLocation()
-			loc.Reset()
+			If loc != None
+				loc.Reset()
+			EndIf
 			Utility.Wait(0.5)
 			ASS_Util.Log(GetName() + ": Relocating player to " + info.pName + " Location:" + loc + " for Faction:" + akFaction + "(" + aiFaction + ")")
 			RelocateByReference(PlayerRef, info.pRef)
-			ASS_API.SLC(aiFaction, info.pRef, PlayerRef.GetCurrentLocation(), loc)
+			ASS_API.SLC(aiFaction, info.pRef, from, loc)
 			ASS_Message.Show(51)
 		Else
 			ASS_Util.Log(GetName() + ": Remaining in location as no new location picked")
@@ -245,12 +248,20 @@ Bool Function IsNewLocationNeeded(Faction akFaction)
 		Return false
 	EndIf
 	Location kLocation = PlayerRef.GetCurrentLocation()
+	If kLocation == None
+		ASS_Util.Debug(GetName() + ": Relocating from Location as the current location is invalid.")
+		Return true
+	EndIf
 	EncounterZone kEncounterZone = kLocation.GetEncounterZone()
 	If kEncounterZone == None
 		ASS_Util.Debug(GetName() + ": Relocating from Zone as the current location does not have an Encounter Zone.")
 		Return true
 	EndIf
 	Actor[] kActors = kEncounterZone.GetActors(None, None)
+	If kActors == None
+		kActors = new Actor[0]
+		Return true
+	EndIf
 	Int iCountFaction = 0
 	Int iCountOther = 0
 	Int iIndex = 0

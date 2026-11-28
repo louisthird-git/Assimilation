@@ -54,6 +54,8 @@ Function SetActorRef(Actor akActor)
 		LastNewCompanion = akActor
 		Alias_NewCompanion.ForceRefTo(akActor)
 		akActor.EvaluatePackage(true)
+	Else
+		ClearActorRef()
 	EndIf
 EndFunction
 
@@ -98,6 +100,7 @@ EndEvent
 Event OnQuestShutdown()
 	ASS_Util.DetailedDebug(GetName() + ": Shutdown")
 	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
+	RemoveTeammate()
 EndEvent
 
 Event OnReset()
@@ -110,43 +113,109 @@ EndEvent
 
 ; ======================================== STAGES
 
+Function AddKeyword(Actor akActor = None)
+	If akActor == None
+		akActor = GetActorRef()
+	EndIf
+	ASS_Util.ActorKeyword(akActor, AssimilationCompanion)
+EndFunction
+
+Function RemoveKeyword(Actor akActor = None)
+	If akActor == None
+		akActor = GetActorRef()
+	EndIf
+	ASS_Util.ActorKeyword(akActor, AssimilationCompanion, true)
+EndFunction
+
+Function AddTeammate(Actor akActor = None)
+	If akActor == None
+		akActor = GetActorRef()
+	EndIf
+
+	If akActor != None
+		AddKeyword(akActor)
+
+		If !akActor.IsInFaction(CurrentCompanionFaction)
+			akActor.AddToFaction(CurrentCompanionFaction)
+		EndIf
+
+		If !akActor.IsPlayerTeammate()
+			akActor.SetPlayerTeammate(true)
+		EndIf
+
+		If !akActor.IsDead()
+			akActor.EvaluatePackage(true)
+		EndIf
+	EndIf
+EndFunction
+
+Function RemoveTeammate(Actor akActor = None)
+	If akActor == None
+		akActor = GetActorRef()
+	EndIf
+
+	If akActor != None
+		RemoveKeyword(akActor)
+
+		If akActor.IsInFaction(CurrentCompanionFaction)
+			akActor.RemoveFromFaction(CurrentCompanionFaction)
+		EndIf
+
+		If akActor.IsPlayerTeammate()
+			akActor.SetPlayerTeammate(false)
+		EndIf
+
+		If !akActor.IsDead()
+			akActor.EvaluatePackage(true)
+		EndIf
+	EndIf
+EndFunction
+
 Function SetHired()
 	Actor Companion = GetActorRef()
+
 	If Companion == None
 		ASS_Util.Debug("Cannot Hire Companion")
 		FailQuest()
 		Return
 	EndIf
+
 	If Companion.IsDead()
 		ASS_Util.Debug("Cannot Hire Companion who is dead")
 		FailQuest()
 		Return
 	EndIf
+
 	ASS_Util.Debug("Hire Companion:" + Companion)
+
 	LastNewCompanion = Companion
-	Companion.AddToFaction(CurrentCompanionFaction)
-	Companion.SetPlayerTeammate(true)
-	Companion.EvaluatePackage(true)
+
+	AddTeammate(Companion)
+
 	ASS_API.SCA(Companion)
 EndFunction
 
 Function SetFired()
 	Actor Companion = GetActorRef()
+
 	If Companion == None
 		ASS_Util.Debug("Cannot Fire Companion")
 		FailQuest()
 		Return
 	EndIf
+
+	LastNewCompanion = None
+
+	RemoveTeammate(Companion)
+
 	If Companion.IsDead()
 		ASS_Util.Debug("Cannot Fire Companion who is dead")
 		FailQuest()
 		Return
 	EndIf
+
 	ASS_Util.Debug("Fire Companion:" + Companion)
-	ASS_Util.ActorKeyword(Companion, AssimilationCompanion, true)
-	Companion.RemoveFromFaction(CurrentCompanionFaction)
-	Companion.SetPlayerTeammate(false)
-	Companion.EvaluatePackage(true)
+
 	ASS_API.SCR(Companion)
 EndFunction
 
@@ -161,18 +230,23 @@ EndFunction
 
 Function StartTalk()
 	Actor kActor = GetActorRef()
+
 	If kActor == None || kActor.IsDead()
 		Return
 	EndIf
+
 	If ASS_Util.BoolSetting("bEnable:General") && ASS_Util.BoolSetting("bEnable:Talk")
 		String n = GetName()
 		String s = " on " + GameDaysPassed.GetValue() + " game days"
+
 		If AssimilationTalkQuest.IsRunning()
 			ASS_Util.Debug(n + ": Already talking to companion" + s)
 			ASS_Message.Show(157)
 		Else
 			AssimilationTalkQuest.Start()
+
 			WaitForTalkQuestToStart()
+
 			If AssimilationTalkQuest.IsRunning() && Alias_Partner.GetActorRef() == kActor
 				ASS_Util.Debug(n + ": Companion start to talk" + s)
 			Else

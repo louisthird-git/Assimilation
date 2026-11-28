@@ -2,7 +2,7 @@ Scriptname Assimilation:ASS_Util extends Quest
 	{Utility functions}
 
 ; needed for string functions
-Import LL_FourPlay
+Import FO4StringUtils
 
 ; needed for advanced menu
 Import MCM
@@ -119,6 +119,7 @@ Group ListConstants
 EndGroup
 
 Group Lists
+	FormList Property Assimilation_BaseSkinSkipList Auto Const Mandatory
 	FormList Property Assimilation_BadWeatherList Auto Const Mandatory
 		{This form list indicates bad weathers}
 EndGroup
@@ -128,6 +129,7 @@ Struct FactionSetting
 	String pFactionChance
 	String pAssimilationFactionChance
 	String pEndingFactionChance
+	String pRetributionFactionChance
 	String pTheftFactionChance
 	String pSexFactionChance
 	String pHelpFactionChance
@@ -272,6 +274,10 @@ Bool Function EndingFactionChancePasses(Int f)
 	Return FactionChancePasses(f, "iOccurs:Endings", kFactionSettings[f].pEndingFactionChance, "Endings")
 EndFunction
 
+Bool Function RetributionFactionChancePasses(Int f)
+	Return FactionChancePasses(f, "iOccurs:Retribution", kFactionSettings[f].pRetributionFactionChance, "Retribution")
+EndFunction
+
 Bool Function OverseerFactionChancePasses(Int f)
 	Return FactionChancePasses(f, "iOccurs:Overseer", kFactionSettings[f].pOverseerFactionChance, "Overseer")
 EndFunction
@@ -347,27 +353,36 @@ Bool Function IsProstitution(String[] tags, String[] meta)
 	Return false ; cannot be determined
 EndFunction
 
-; Check if source is in target (uses LL_FourPlay)
-Bool Function StringContains(String target, String source)
-	Return LL_FourPlay.StringFind(target, source) != -1
+; Check if source is empty (uses FO4StringUtils)
+Bool Function StringEmpty(String source)
+	Return FO4StringUtils.IsEmpty(source)
 EndFunction
 
-; Split a string by delimiter (uses LL_FourPlay)
+; Check if needle is in source (uses FO4StringUtils)
+Bool Function StringContains(String source, String needle)
+	Return FO4StringUtils.Contains(source, needle)
+EndFunction
+
+; Split a string by delimiter (uses FO4StringUtils)
 String[] Function StringSplit(String target, String delimiter = ",")
-	Return LL_FourPlay.StringSplit(target, delimiter)
+	Return FO4StringUtils.Split(target, delimiter)
 EndFunction
 
-; Get first character of a string (uses LL_FourPlay) 
+; Check if strings are equal (uses FO4StringUtils)
+Bool Function StringEquals(String left, String right)
+	Return FO4StringUtils.Equals(left, right)
+EndFunction
+
+; Get first character of a string (uses FO4StringUtils) 
 String Function FirstChar(String s)
-	Return LL_FourPlay.StringSubstring(s, 0, 1)
+	Return FO4StringUtils.CharAt(s, 0)
 EndFunction
 
 Function CheckSettingForLeadingWhitespace(String id)
-	If FirstChar(id) == "s"
+	If StringEquals(FirstChar(id), "s")
 		String value = StringSetting(id)
-		If FirstChar(value) == " "
-			String msg = "The value that you just changed has leading whitespace:\n\n'" + value + "'"
-			Debug.MessageBox(msg)
+		If !StringEquals(value, FO4StringUtils.TrimStart(value))
+			Debug.MessageBox("The value that you just changed has leading whitespace:\n\n'" + value + "'")
 		EndIf
 	EndIf
 EndFunction
@@ -415,7 +430,7 @@ Form[] Function QuickSortGoldValue(Form[] a, Int l, Int r)
 				i += 1
 			EndWhile
 			j -= 1
-			While a[j].GetGoldValue() > v.GetGoldValue()
+			While j > l && a[j].GetGoldValue() > v.GetGoldValue()
 				j -= 1
 			EndWhile
 			If i >= j
@@ -445,10 +460,17 @@ Int Function RandomPayback()
 EndFunction
 
 HeadPart[] Function GetHeadParts(Actor a)
-	Return a.GetLeveledActorBase().GetHeadParts()
+	If !a
+		Return new HeadPart[0]
+	EndIf
+	ActorBase b = a.GetLeveledActorBase()
+	Return b.GetHeadParts()
 EndFunction
 
 Int Function RandomHeadPart(HeadPart[] akHeadParts)
+	If akHeadParts.Length == 0
+		Return -1
+	EndIf
 	Return Utility.RandomInt(0, akHeadParts.Length - 1)
 EndFunction
 
@@ -667,37 +689,40 @@ Int Function DetermineFactionFromFactionRaceClass(Actor a, Race r, Class c)
 EndFunction
 
 Int Function DetermineHumanFactionFromDisplayName(String s)
-	If StringContains(s, "ATOM CAT") || StringContains(s, "Atom Cat") || StringContains(s, "atom cat")
+	If StringEmpty(s)
+		Return ASS_Enum.EFactionHuman
+	EndIf
+	If StringContains(s, "atom cat")
 		Return ASS_Enum.EFactionAtomCat
-	ElseIf StringContains(s, "RUST DEVIL") || StringContains(s, "Rust Devil") || StringContains(s, "rust devil")
+	ElseIf StringContains(s, "rust devil")
 		Return ASS_Enum.EFactionRustDevil
-	ElseIf StringContains(s, "TRAPPER") || StringContains(s, "Trapper") || StringContains(s, "trapper")
+	ElseIf StringContains(s, "trapper")
 		Return ASS_Enum.EFactionTrapper
-	ElseIf StringContains(s, "OPERATOR") || StringContains(s, "Operator") || StringContains(s, "operator")
+	ElseIf StringContains(s, "operator")
 		Return ASS_Enum.EFactionOperator
-	ElseIf StringContains(s, "PACK") || StringContains(s, "Pack") || StringContains(s, "pack")
+	ElseIf StringContains(s, "pack")
 		Return ASS_Enum.EFactionPack
-	ElseIf StringContains(s, "DISCIPLE") || StringContains(s, "Disciple") || StringContains(s, "disciple")
+	ElseIf StringContains(s, "disciple")
 		Return ASS_Enum.EFactionDisciple
-	ElseIf StringContains(s, "FORGED") || StringContains(s, "Forged") || StringContains(s, "forged")
+	ElseIf StringContains(s, "forged")
 		Return ASS_Enum.EFactionForged
-	ElseIf StringContains(s, "HUBOLOGIST") || StringContains(s, "Hubologist") || StringContains(s, "hubologist")
+	ElseIf StringContains(s, "hubologist")
 		Return ASS_Enum.EFactionHubologist
-	ElseIf StringContains(s, "CHILD OF ATOM") || StringContains(s, "Child of Atom") || StringContains(s, "Child Of Atom") || StringContains(s, "child of atom")
+	ElseIf StringContains(s, "child of atom")
 		Return ASS_Enum.EFactionChildrenOfAtom
-	ElseIf StringContains(s, "TRIGGERMAN") || StringContains(s, "Triggerman") || StringContains(s, "triggerman")
+	ElseIf StringContains(s, "triggerman")
 		Return ASS_Enum.EFactionTriggermen
-	ElseIf StringContains(s, "RAILROAD") || StringContains(s, "Railroad") || StringContains(s, "railroad")
+	ElseIf StringContains(s, "railroad")
 		Return ASS_Enum.EFactionRailroad
-	ElseIf StringContains(s, "BROTHERHOOD") || StringContains(s, "Brotherhood") || StringContains(s, "Brotherhood") || StringContains(s, "brotherhood")
+	ElseIf StringContains(s, "brotherhood")
 		Return ASS_Enum.EFactionBrotherhoodOfSteel
-	ElseIf StringContains(s, "INSTITUTE") || StringContains(s, "Institute") || StringContains(s, "institute")
+	ElseIf StringContains(s, "institute")
 		Return ASS_Enum.EFactionInstitute
-	ElseIf StringContains(s, "MINUTEMAN") || StringContains(s, "Minuteman") || StringContains(s, "minuteman")
+	ElseIf StringContains(s, "minuteman")
 		Return ASS_Enum.EFactionMinutemen
-	ElseIf StringContains(s, "GUNNER") || StringContains(s, "Gunner") || StringContains(s, "gunner")
+	ElseIf StringContains(s, "gunner")
 		Return ASS_Enum.EFactionGunner
-	ElseIf StringContains(s, "RAIDER") || StringContains(s, "Raider") || StringContains(s, "raider")
+	ElseIf StringContains(s, "raider")
 		Return ASS_Enum.EFactionRaider
 	Else
 		Return ASS_Enum.EFactionHuman
@@ -705,13 +730,16 @@ Int Function DetermineHumanFactionFromDisplayName(String s)
 EndFunction
 
 Int Function DetermineOtherFactionFromDisplayName(String s)
-	If StringContains(s, "FERAL GHOUL") || StringContains(s, "Feral Ghoul") || StringContains(s, "feral ghoul")
+	If StringEmpty(s)
+		Return ASS_Enum.EFactionOther
+	EndIf
+	If StringContains(s, "feral ghoul")
 		Return ASS_Enum.EFactionFeralGhoul
-	ElseIf StringContains(s, "SUPER MUTANT") || StringContains(s, "Super Mutant") || StringContains(s, "super mutant")
+	ElseIf StringContains(s, "super mutant")
 		Return ASS_Enum.EFactionMutant
-	ElseIf StringContains(s, "SYNTH") || StringContains(s, "Synth") || StringContains(s, "synth")
+	ElseIf StringContains(s, "synth")
 		Return ASS_Enum.EFactionSynth
-	ElseIf StringContains(s, "EYEBOT") || StringContains(s, "Eyebot") || StringContains(s, "eyebot") || StringContains(s, "PROTECTRON") || StringContains(s, "Protectron") || StringContains(s, "protectron") || StringContains(s, "ASSAULTRON") || StringContains(s, "Assaultron") || StringContains(s, "assaultron")
+	ElseIf StringContains(s, "eyebot") || StringContains(s, "protectron") || StringContains(s, "assaultron") || StringContains(s, "sentry bot")
 		Return ASS_Enum.EFactionRobot
 	Else
 		Return ASS_Enum.EFactionOther
@@ -775,10 +803,10 @@ Bool Function IsPlayerFemale()
 EndFunction
 
 Function ChangeItems(Actor a, FormList source, FormList dest)
-	Int i = 0
+	Int i
 	If source != None
-		Int sourceSize = source.GetSize()
-		While i < source.GetSize()
+		i = source.GetSize() - 1
+		While i >= 0
 			Armor kArmor = source.GetAt(i) as Armor
 			If kArmor == None || a.GetItemCount(kArmor) == 0
 				DetailedDebug("Util: Removing source item Index:" + i)
@@ -787,13 +815,12 @@ Function ChangeItems(Actor a, FormList source, FormList dest)
 				DetailedDebug("Util: Unequipping source Item:" + kArmor.GetName())
 				a.UnequipItem(kArmor, false, true)
 			EndIf
-			i += 1
+			i -= 1
 		EndWhile
 	EndIf
 	If dest != None
-		i = 0
-		Int destSize = dest.GetSize()
-		While i < dest.GetSize()
+		i = dest.GetSize() - 1
+		While i >= 0
 			Armor kArmor = dest.GetAt(i) as Armor
 			If kArmor == None || a.GetItemCount(kArmor) == 0
 				DetailedDebug("Util: Removing destination item Index:" + i)
@@ -802,51 +829,27 @@ Function ChangeItems(Actor a, FormList source, FormList dest)
 				DetailedDebug("Util: Equipping source Item:" + kArmor.GetName())
 				a.EquipItem(kArmor, false, true)
 			EndIf
-			i += 1
+			i -= 1
 		EndWhile
 	EndIf
 EndFunction
 
 Function SaveItems(Actor a, FormList akItems)
-	Keyword[] protectedEquipmentKeywords = GetProtectedEquipmentKeywords()
-	Form actorSkin = LL_FourPlay.GetActorBaseSkinForm(a)
-
-	Int i = 0
-	While i < iNumItemSlots
-		Actor:WornItem wornItem = a.GetWornItem(i)
-		If wornItem != None && wornItem.item != None && !SkipSlot(i)
-			Armor kArmor = wornItem.item as Armor
-			If kArmor != None && kArmor != PipBoy && (actorSkin == None || actorSkin != kArmor) && !akItems.HasForm(kArmor)
-				int j = 0
-				Bool isValid = true
-				If protectedEquipmentKeywords != None
-					While j < protectedEquipmentKeywords.Length && isValid
-						If kArmor.HasKeyword(protectedEquipmentKeywords[j])
-							isValid = false
-						EndIf
-						j += 1
-					EndWhile
-				EndIf
-				If isValid
-					akItems.AddForm(kArmor)
-					DetailedDebug("Util: Save SlotIndex:" + i + " Item:" + kArmor.GetName())
-				EndIf
-			EndIf
-		EndIf
-		i += 1
-	EndWhile
+	ModifySlots(a, akItems)
 EndFunction
 
 Function UnequipAllSlots(Actor a)
-	Keyword[] protectedEquipmentKeywords = GetProtectedEquipmentKeywords()
-	Form actorSkin = LL_FourPlay.GetActorBaseSkinForm(a)
+	ModifySlots(a, None)
+EndFunction
 
+Function ModifySlots(Actor a, FormList akItems)
+	Keyword[] protectedEquipmentKeywords = GetProtectedEquipmentKeywords()
 	Int i = 0
 	While i < iNumItemSlots
 		Actor:WornItem wornItem = a.GetWornItem(i)
 		If wornItem != None && wornItem.item != None && !SkipSlot(i)
 			Armor kArmor = wornItem.item as Armor
-			If kArmor != None && kArmor != PipBoy && (actorSkin == None || actorSkin != kArmor)
+			If kArmor != None && kArmor != PipBoy && !Assimilation_BaseSkinSkipList.HasForm(kArmor) && (akItems == None || !akItems.HasForm(kArmor))
 				int j = 0
 				Bool isValid = true
 				If protectedEquipmentKeywords != None
@@ -858,8 +861,13 @@ Function UnequipAllSlots(Actor a)
 					EndWhile
 				EndIf
 				If isValid
-					a.UnequipItem(kArmor)
-					DetailedDebug("Util: Unequip All SlotIndex:" + i + " Item:" + kArmor.GetName())
+					If akItems != None
+						akItems.AddForm(kArmor)
+						DetailedDebug("Util: SaveItems SlotIndex:" + i + " Item:" + kArmor.GetName())
+					Else
+						a.UnequipItem(kArmor)
+						DetailedDebug("Util: UnequipAllSlots SlotIndex:" + i + " Item:" + kArmor.GetName())
+					EndIf
 				EndIf
 			EndIf
 		EndIf
@@ -1000,4 +1008,22 @@ Function StopCombat(Actor a = None, Bool abStopPlayer = true)
 			p.UnequipItem(w)
 		EndIf
 	EndIf
+EndFunction
+
+Bool Function WaitForQuestToStart(Quest q, Float t = 3.0)
+	Float f = 0.0
+	While !q.IsRunning() && f < t
+		Utility.Wait(0.1)
+		f += 0.1
+	EndWhile
+	Return q.IsRunning()
+EndFunction
+
+Bool Function WaitForQuestToFinish(Quest q, Float t = 3.0)
+	Float f = 0.0
+	While q.IsRunning() && f < t
+		Utility.Wait(0.1)
+		f += 0.1
+	EndWhile
+	Return !q.IsRunning()
 EndFunction

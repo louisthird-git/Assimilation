@@ -17,12 +17,7 @@ EndFunction
 
 ;BEGIN FRAGMENT Fragment_Stage_0200_Item_00
 Function Fragment_Stage_0200_Item_00()
-;BEGIN AUTOCAST TYPE Assimilation:ASS_Gift
-Quest __temp = self as Quest
-Assimilation:ASS_Gift kmyQuest = __temp as Assimilation:ASS_Gift
-;END AUTOCAST
 ;BEGIN CODE
-kmyQuest.RemoveKeywords()
 Stop()
 ;END CODE
 EndFunction

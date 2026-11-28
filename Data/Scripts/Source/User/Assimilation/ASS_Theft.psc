@@ -1,5 +1,5 @@
 Scriptname Assimilation:ASS_Theft extends Quest Conditional
-	{Quest to steal the player gear}
+	{Quest to steal the player gear or caps}
 
 Group ModScripts
 	Assimilation:ASS_Enum Property ASS_Enum Auto Const Mandatory
@@ -35,6 +35,8 @@ Group ModAssets
 
 	ReferenceAlias Property PlayerGearRef Auto Const Mandatory
 		{player gear container}
+	ReferenceAlias Property AssimilatorRef Auto Const Mandatory
+		{same actor reference from assimilation quest filled in this quest}
 	Keyword Property AssimilationGift Auto Const Mandatory
 		{assimilation gift}
 	FormList Property Assimilation_TheftSkipList Auto Const Mandatory
@@ -62,6 +64,45 @@ Group ModAssets
 		{true if in the process of stealing}
 EndGroup
 
+; Theft settings
+Int iTheftCapsPercentAssimilation
+Bool bTheftCaps
+Bool bTheftWeapon
+Bool bTheftArmor
+Bool bTheftPotion
+Bool bTheftAmmo
+
+; ======================================== SETTINGS
+
+Function ReadSettings()
+	iTheftCapsPercentAssimilation = ASS_Util.IntSetting("iTheftCapsPercentAssimilation:Theft")
+	bTheftCaps = ASS_Util.BoolSetting("bTheftCaps:Theft")
+	bTheftWeapon = ASS_Util.BoolSetting("bTheftWeapon:Theft")
+	bTheftArmor = ASS_Util.BoolSetting("bTheftArmor:Theft")
+	bTheftPotion = ASS_Util.BoolSetting("bTheftPotion:Theft")
+	bTheftAmmo = ASS_Util.BoolSetting("bTheftAmmo:Theft")
+EndFunction
+
+Function SettingChange(String id)
+	If id == "iTheftCapsPercentAssimilation:Theft" || id == "bTheftCaps:Theft" || id == "bTheftWeapon:Theft" || id == "bTheftArmor:Theft" || id == "bTheftPotion:Theft" || id == "bTheftAmmo:Theft"
+		ReadSettings()
+	EndIf
+EndFunction
+
+Function Update()
+	; Nothing to do for now
+EndFunction
+
+Function RefreshOnInit()
+	ReadSettings()
+EndFunction
+
+Function RefreshOnLoad()
+	ReadSettings()
+EndFunction
+
+; ======================================== EVENTS
+
 Bool Function IsStealing()
 	Return IsRunning() && bStealing
 EndFunction
@@ -74,20 +115,10 @@ Event OnQuestInit()
 		Return
 	EndIf
 
-	ObjectReference kContainer = PlayerRef.PlaceAtMe(AssimilationWoodBarrel, 1, true, true, true)
-	If kContainer == None
-		SetStage(UnlockedStage)
-		Return
-	EndIf
+	ReadSettings()
+	CreateContainer()
 
-	Int iFaction = ASS_Faction.GetAssimilatedFactionEnum()
-
-	kContainer.MoveTo(PlayerRef, ChestDistanceX, ChestDistanceY, 0, true)
-	kContainer.MoveToNearestNavmeshLocation()
-	PlayerGearRef.ForceRefTo(kContainer)
-	kContainer.SetLockLevel(LockLevel)
-
-	StealInitial(iFaction)
+	StealInitial(GetAssimilator(), ASS_Faction.GetAssimilatedFactionEnum())
 EndEvent
 
 Event OnQuestShutdown()
@@ -95,36 +126,53 @@ EndEvent
 
 ; ======================================== UTILITY
 
+Actor Function GetAssimilator()
+	Return AssimilatorRef.GetActorRef()
+EndFunction
+
 ObjectReference Function GetContainer()
 	Return PlayerGearRef.GetReference()
 EndFunction
 
-Function StealInitial(Int aiFaction)
+Function CreateContainer()
+	ObjectReference kContainer = PlayerRef.PlaceAtMe(AssimilationWoodBarrel, 1, true, true, true)
+	If kContainer == None
+		SetStage(UnlockedStage)
+		Return
+	EndIf
+
+	kContainer.MoveTo(PlayerRef, ChestDistanceX, ChestDistanceY, 0, true)
+	kContainer.MoveToNearestNavmeshLocation()
+	PlayerGearRef.ForceRefTo(kContainer)
+	kContainer.SetLockLevel(LockLevel)
+EndFunction
+
+Function StealInitial(Actor akActor, Int aiFaction)
 	bStealing = true
 
-	ASS_API.SITB(aiFaction, GetContainer())
+	ASS_API.SITB(aiFaction, GetContainer(), akActor)
 
-	ASS_Util.DetailedDebug(GetName() + ": Starting initial Theft for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")")
+	ASS_Util.DetailedDebug(GetName() + ": Starting initial Theft for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ") Actor:" + akActor)
 
 	ASS_Faction.IncThefts(aiFaction)
 
 	LockStolenGear()
 
-	Steal(aiFaction)
+	Steal(akActor, aiFaction)
 
 	SetStage(TheftStage)
 
-	ASS_API.SITE(aiFaction, GetContainer())
+	ASS_API.SITE(aiFaction, GetContainer(), akActor)
 
 	bStealing = false
 EndFunction
 
-Function StealRepeat(Int aiFaction, Bool abInitial = false)
+Function StealRepeat(Actor akActor, Int aiFaction, Bool abInitial = false)
 	bStealing = true
 
-	ASS_API.SRTB(aiFaction, GetContainer())
+	ASS_API.SRTB(aiFaction, GetContainer(), akActor)
 
-	ASS_Util.DetailedDebug(GetName() + ": Starting repeat Theft for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")")
+	ASS_Util.DetailedDebug(GetName() + ": Starting repeat Theft for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ") Actor:" + akActor)
 
 	ASS_Faction.IncTheftRepeats(aiFaction)
 
@@ -133,35 +181,41 @@ Function StealRepeat(Int aiFaction, Bool abInitial = false)
 		LockStolenGear()
 	EndIf
 
-	Steal(aiFaction)
+	Steal(akActor, aiFaction)
 
 	If abInitial
 		SetObjectiveDisplayed(10, true, true)
 	EndIf
 
-	ASS_API.SRTE(aiFaction, GetContainer())
+	ASS_API.SRTE(aiFaction, GetContainer(), akActor)
 
 	bStealing = false
 EndFunction
 
-Function Steal(Int aiFaction)
-	MoveActorGearToContainer(aiFaction, PlayerRef, GetContainer())
-	Float fPercent =  ASS_Util.IntSetting("iTheftCapsPercentAssimilation:Theft") as Float
-	StealCapsPercent(PlayerRef, fPercent)
+Function Steal(Actor akActor, Int aiFaction)
+	ASS_Util.DetailedDebug(GetName() + ": Stealing player gear")
+	MoveActorGearToContainer(akActor, aiFaction, PlayerRef, GetContainer())
+
+	Float fPercent =  iTheftCapsPercentAssimilation as Float
+	ASS_Util.DetailedDebug(GetName() + ": Stealing " + fPercent + " percent of caps")
+	StealCapsPercent(akActor, fPercent)
 EndFunction
 
 Function StealCapsPercent(Actor akActor, Float afPercent)
-	If akActor == None	|| !ASS_Util.BoolSetting("bTheftCaps:Theft") || afPercent <= 0.0
-		ASS_Util.DetailedDebug(GetName() + ": No Caps stolen from Actor:" + akActor)
+	If !bTheftCaps || afPercent <= 0.0
+		ASS_Util.DetailedDebug(GetName() + ": No Caps stolen by Actor:" + akActor + " Percent:" + afPercent)
 		Return
 	EndIf
 
-	StealCaps(akActor, Math.Floor(akActor.GetItemCount(Game.GetCaps()) * (afPercent / 100.0)))
+	Float fCaps = PlayerRef.GetItemCount(Game.GetCaps());
+	Int iAmount = Math.Floor(fCaps * (afPercent / 100.0)) as Int
+	ASS_Util.DetailedDebug(GetName() + ": Stealing " + afPercent + " percent of " + fCaps + " caps which is " + iAmount + " caps")
+	StealCaps(akActor, iAmount)
 EndFunction
 
 Function StealCapsRange(Actor akActor, Int aiMin, Int aiMax)
-	If akActor == None	|| !ASS_Util.BoolSetting("bTheftCaps:Theft") || aiMin < 0 || aiMax < 0 || aiMax < aiMin
-		ASS_Util.DetailedDebug(GetName() + ": No Caps stolen from Actor:" + akActor)
+	If !bTheftCaps || aiMin < 0 || aiMax < 0 || aiMax < aiMin
+		ASS_Util.DetailedDebug(GetName() + ": No Caps stolen by Actor:" + akActor)
 		Return
 	EndIf
 
@@ -169,26 +223,26 @@ Function StealCapsRange(Actor akActor, Int aiMin, Int aiMax)
 EndFunction
 
 Function StealCaps(Actor akActor, Int aiAmount)
-	If akActor == None	|| !ASS_Util.BoolSetting("bTheftCaps:Theft") || aiAmount <= 0
-		ASS_Util.DetailedDebug(GetName() + ": No Caps stolen from Actor:" + akActor)
+	If !bTheftCaps || aiAmount <= 0 || (akActor != None && akActor.IsDead())
+		ASS_Util.DetailedDebug(GetName() + ": No Caps stolen by Actor:" + akActor)
 		Return
 	EndIf
 
-	Int iCaps = akActor.GetItemCount(Game.GetCaps())
+	Int iCaps = PlayerRef.GetItemCount(Game.GetCaps())
 
 	ASS_Util.DetailedDebug(GetName() + ": Steal Actor:" + akActor + " Caps:" + iCaps + " Amount:" + aiAmount)
 	If iCaps <= 0 || aiAmount <= 0
-		ASS_Util.DetailedDebug(GetName() + ": None of the " + iCaps + " Caps were stolen from Actor:" + akActor)
+		ASS_Util.DetailedDebug(GetName() + ": None of the " + iCaps + " Caps were stolen by Actor:" + akActor)
 	ElseIf iCaps <= aiAmount
 		ASS_Message.Show(161)
 		Game.RemovePlayerCaps(iCaps)
 		ASS_API.STC(iCaps, akActor)
-		ASS_Util.DetailedDebug(GetName() + ": All of the " + iCaps + " Caps were stolen from Actor:" + akActor)
+		ASS_Util.DetailedDebug(GetName() + ": All of the " + iCaps + " Caps were stolen by Actor:" + akActor)
 	Else
 		ASS_Message.Show(160, aiAmount)
 		Game.RemovePlayerCaps(aiAmount)
 		ASS_API.STC(aiAmount, akActor)
-		ASS_Util.DetailedDebug(GetName() + ": " + aiAmount + " of the " + iCaps + " Caps were stolen from Actor:" + akActor)
+		ASS_Util.DetailedDebug(GetName() + ": " + aiAmount + " of the " + iCaps + " Caps were stolen by Actor:" + akActor)
 	EndIf
 EndFunction
 
@@ -256,9 +310,11 @@ Function MovePlayerGearFromContainer()
 	MoveActorGearFromContainer(PlayerRef)
 EndFunction
 
+; moves all the items from a container to an actor
 Function MoveActorGearFromContainer(Actor akActor)
 	ObjectReference kContainer = GetContainer()
 	If kContainer != None && !kContainer.IsLocked()
+		ASS_Util.Debug(GetName() + ": Moving actor gear from container")
 		kContainer.RemoveAllItems(akActor)
 		Utility.Wait(1.0)
 		kContainer.Disable(true)
@@ -268,60 +324,108 @@ Function MoveActorGearFromContainer(Actor akActor)
 	ASS_API.SFTE(ASS_Faction.GetAssimilatedFactionEnum(), kContainer, akActor)
 EndFunction
 
-Bool Function AllowMove(Int aiFaction, Actor akActor, Form akItem, Bool abWeapon, Bool abArmor, Bool abPotion, Bool abAmmo)
-	If Assimilation_TheftSkipList.Find(akItem) >= 0 || akItem.HasKeyword(AssimilationGift)
+; determines if an item is allowed to be moved by the given boolean options
+Bool Function AllowMove(Int aiFaction, Actor akSourceActor, Form akItem, Bool abWeapon, Bool abArmor, Bool abPotion, Bool abAmmo)
+	If Assimilation_TheftSkipList.Find(akItem) >= 0 || akItem.HasKeyword(AssimilationGift) || ASS_Deps.IsDeviousDevice(akItem as Armor) || ASS_Deps.IsRealHandcuffsItem(akItem as Armor)
 		Return false
 	EndIf
-	If (abWeapon && ASS_Util.IsItemWeapon(akItem)) || (abArmor && ASS_Util.IsItemArmor(akItem) && !ASS_Apparel.IsFactionArmor(aiFaction, akItem as Armor) && (!ASS_Deps.IsDeviousDevice(akItem as Armor) || !akActor.IsEquipped(akItem))) || (abPotion && ASS_Util.IsItemPotion(akItem)) || (abAmmo && ASS_Util.IsItemAmmo(akItem))
+	If (abWeapon && ASS_Util.IsItemWeapon(akItem)) || (abArmor && ASS_Util.IsItemArmor(akItem) && !ASS_Apparel.IsFactionArmor(aiFaction, akItem as Armor) && (!ASS_Deps.IsDeviousDevice(akItem as Armor) || !akSourceActor.IsEquipped(akItem))) || (abPotion && ASS_Util.IsItemPotion(akItem)) || (abAmmo && ASS_Util.IsItemAmmo(akItem))
 		Return true
 	EndIf
 	Return false
 EndFunction
 
-Function MoveActorGearToContainer(Int aiFaction, Actor akActor, ObjectReference akContainer, Bool abSilent = true)
-	If akContainer == None
+; gets the inventory items as array and moves all the items of each type if allowed
+Function MoveActorGearToContainer(Actor akActor, Int aiFaction, Actor akSourceActor, ObjectReference akContainer, Bool abSilent = true)
+	If akSourceActor == None || akContainer == None
+		ASS_Util.DetailedDebug(GetName() + ": SourceActor or Container is None. SourceActor:" + akSourceActor + " Container:" + akContainer)
 		Return
 	EndIf
 	ASS_Message.Show(162)
-	Bool bWeapon = ASS_Util.BoolSetting("bTheftWeapon:Theft")
-	Bool bArmor = ASS_Util.BoolSetting("bTheftArmor:Theft")
-	Bool bPotion = ASS_Util.BoolSetting("bTheftPotion:Theft")
-	Bool bAmmo = ASS_Util.BoolSetting("bTheftAmmo:Theft")
-	Form[] kItems = akActor.GetInventoryItems()
+	ASS_Util.Debug(GetName() + ": Moving actor gear to container")
+	Form[] kItems = akSourceActor.GetInventoryItems()
 	Int i = 0
 	Int n = kItems.Length
+	Int b = Math.Max(10, n / 10) as Int
 	While i < n
-		If AllowMove(aiFaction, akActor, kItems[i], bWeapon, bArmor, bPotion, bAmmo)
-			MoveItemsToContainer(akActor, kItems[i], akContainer, abSilent)
+		If akActor != None && akActor.IsDead()
+			Return
+		EndIf
+		If AllowMove(aiFaction, akSourceActor, kItems[i], bTheftWeapon, bTheftArmor, bTheftPotion, bTheftAmmo)
+			MoveItemsToContainer(akActor, akSourceActor, kItems[i], akContainer, abSilent)
 		EndIf
 		ASS_Message.Progress(213, i+1, n)
+		If i > 0 && (i % b) == 0
+			Utility.Wait(0.0)
+		EndIf
 		i += 1
 	EndWhile
 EndFunction
 
-Function MoveItemsToContainer(Actor akActor, Form akItem, ObjectReference akContainer = None, Bool abSilent = true)
+; moves all the items of a particular type to a container
+Function MoveItemsToContainer(Actor akActor, Actor akSourceActor, Form akItem, ObjectReference akContainer = None, Bool abSilent = true)
+	If akSourceActor == None
+		Return
+	EndIf
 	If akContainer == None
 		akContainer = GetContainer()
 	EndIf
 	If akContainer != None
-		Int iCount = akActor.GetItemCount(akItem)
+		Int iCount = akSourceActor.GetItemCount(akItem)
 		While iCount > 0
-			akActor.RemoveItem(akItem, iCount, abSilent, akContainer)
-			iCount = akActor.GetItemCount(akItem)
+			If akActor != None && akActor.IsDead()
+				Return
+			EndIf
+			akSourceActor.RemoveItem(akItem, iCount, abSilent, akContainer)
+			iCount = akSourceActor.GetItemCount(akItem)
 		EndWhile
 	EndIf
 EndFunction
 
-Function MoveItemToContainer(Actor akActor, Form akItem, ObjectReference akContainer = None, Bool abSilent = true)
+; moves a single item of a particular type to a container
+Function MoveItemToContainer(Actor akActor, Actor akSourceActor, Form akItem, ObjectReference akContainer = None, Bool abSilent = true)
 	If akContainer == None
 		akContainer = GetContainer()
 	EndIf
 	If akContainer != None
-		akActor.RemoveItem(akItem, 1, abSilent, akContainer)
+		If akActor != None && akActor.IsDead()
+			Return
+		EndIf
+		akSourceActor.RemoveItem(akItem, 1, abSilent, akContainer)
 	EndIf
 EndFunction
 
-Function StealMostExpensiveInventoryItem()
+; get the inventory items as array and steals a random item
+Function StealRandomInventoryItem(Actor akActor = None)
+	If !IsRunning()
+		ASS_Util.DetailedDebug(GetName() + ": Theft Quest not running")
+		Return
+	EndIf
+
+	ASS_Util.DetailedDebug(GetName() + ": Stealing random inventory item")
+
+	Form[] items = PlayerRef.GetInventoryItems()
+	If items.Length == 0
+		ASS_Util.DetailedDebug(GetName() + ": No inventory items available")
+		Return
+	EndIf
+
+	Bool bSavedStealing = bStealing
+	bStealing = true
+
+	ASS_Util.DetailedDebug(GetName() + ": " + items.Length + " items in inventory")
+
+	Int i = Utility.RandomInt(0, items.Length-1)
+
+	ASS_Util.Debug(GetName() + ": Stealing Item:" + items[i] + " Name:" + items[i].GetName())
+
+	MoveItemToContainer(akActor, PlayerRef, items[i], None, false)
+
+	bStealing = bSavedStealing
+EndFunction
+
+; gets the inventory items as array, quicksorts the array by value, and steals the most valuable item
+Function StealMostExpensiveInventoryItem(Actor akActor = None)
 	If !IsRunning()
 		ASS_Util.DetailedDebug(GetName() + ": Theft Quest not running")
 		Return
@@ -329,14 +433,14 @@ Function StealMostExpensiveInventoryItem()
 
 	ASS_Util.DetailedDebug(GetName() + ": Stealing most expensive inventory item")
 
-	Bool bSavedStealing = bStealing
-	bStealing = true
-
 	Form[] items = PlayerRef.GetInventoryItems()
 	If items.Length == 0
 		ASS_Util.DetailedDebug(GetName() + ": No inventory items available")
 		Return
 	EndIf
+
+	Bool bSavedStealing = bStealing
+	bStealing = true
 
 	ASS_Util.DetailedDebug(GetName() + ": " + items.Length + " items before sort")
 
@@ -348,7 +452,7 @@ Function StealMostExpensiveInventoryItem()
 
 	ASS_Util.Debug(GetName() + ": Stealing Item:" + sortedItems[i] + " Name:" + sortedItems[i].GetName())
 
-	MoveItemToContainer(PlayerRef, sortedItems[i], None, false)
+	MoveItemToContainer(akActor, PlayerRef, sortedItems[i], None, false)
 
 	bStealing = bSavedStealing
 EndFunction

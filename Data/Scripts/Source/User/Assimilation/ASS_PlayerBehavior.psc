@@ -12,11 +12,17 @@ Group GameAssets
 	ActorValue Property Health Auto Const
 		{Actor health}
 	ActorValue Property PerceptionCondition Auto Mandatory
+		{Head}
 	ActorValue Property LeftAttackCondition Auto Mandatory
+		{Left Arm}
 	ActorValue Property RightAttackCondition Auto Mandatory
+		{Right Arm}
 	ActorValue Property EnduranceCondition Auto Mandatory
+		{Chest}
 	ActorValue Property RightMobilityCondition Auto Mandatory
+		{Right Leg}
 	ActorValue Property LeftMobilityCondition Auto Mandatory
+		{Left Leg}
 EndGroup
 
 Group ModAssets
@@ -62,6 +68,10 @@ Function SetPacificationIdle(Bool abPacificationIdle)
 	bPacificationIdle = abPacificationIdle
 EndFunction
 
+Bool Function IsActorLockedAtStart(Actor akActor)
+	Return GetOwningQuest().IsRunning() && GetOwningQuest().GetStage() == StartingStage && akActor != None && IsActorLocked()
+EndFunction
+
 ; ======================================== EVENTS
 
 Event OnAliasInit()
@@ -79,7 +89,7 @@ EndEvent
 Event OnGetUp(ObjectReference akFurniture)
 	If PacificationIdle()
 		Actor kActor = GetActorRef()
-		If GetOwningQuest().IsRunning() && GetOwningQuest().GetStage() == StartingStage && kActor != None && bActorLocked
+		If IsActorLockedAtStart(kActor)
 			PutHandsUp(kActor)
 		EndIf
 	EndIf
@@ -88,7 +98,7 @@ EndEvent
 Event OnTimer(Int aiTimerID)
 	If aiTimerID == iWeaponTimer
 		Actor kActor = GetActorRef()
-		If GetOwningQuest().IsRunning() && GetOwningQuest().GetStage() == StartingStage && kActor != None && IsActorLocked()
+		If IsActorLockedAtStart(kActor)
 			ASS_Util.SheathWeapon(kActor)
 		EndIf
 	EndIf
@@ -96,15 +106,14 @@ EndEvent
 
 Event OnCombatStateChanged(Actor akTarget, int aeCombatState)
 	Actor kActor = GetActorRef()
-	String s = GetOwningQuest().GetName() + ": Player:" + kActor + " "
-	String e = ""
+	String s = GetOwningQuest().GetName() + ": Player:" + kActor + " Target:" + akTarget
 	If akTarget != None
-		e = " DisplayName:" + akTarget.GetDisplayName()
+		s += " DisplayName:" + akTarget.GetDisplayName()
 	EndIf
 	If aeCombatState == 0
-		ASS_Util.DetailedDebug(s + "Leaving Combat with Actor:" + akTarget + e)
+		ASS_Util.DetailedDebug(s + "Leaving Combat")
 	Else
-		ASS_Util.DetailedDebug(s + "Entering Combat with Actor:" + akTarget + e)
+		ASS_Util.DetailedDebug(s + "Entering Combat")
 		AddActorToCollection(akTarget)
 		AddCombatTargetsToCollection(kActor)
 	EndIf
@@ -205,13 +214,18 @@ EndFunction
 
 Function PutHandsUp(Actor akActor)
 	akActor.ChangeAnimFlavor(AnimFlavorHandsUp)
+	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Hands up!")
 EndFunction
 
 Function PutHandsDown(Actor akActor)
 	akActor.ChangeAnimFlavor()
+	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Hands down!")
 EndFunction
 
 Function RestoreActorLimbs(Actor akActor, Int aiPercent)
+	If aiPercent < 0
+		aiPercent = 0
+	EndIf
 	Float afPercent = aiPercent as Float
 	If afPercent > 0.0
 		akActor.RestoreValue(PerceptionCondition, afPercent)  ; HEAD
@@ -224,6 +238,9 @@ Function RestoreActorLimbs(Actor akActor, Int aiPercent)
 EndFunction
 
 Function RestoreHealth(Actor akActor, Int aiPercent)
+	If aiPercent < 0
+		aiPercent = 0
+	EndIf
 	Float afPercent = (aiPercent / 100) as Float
 	Float fHealthPercent = akActor.GetValuePercentage(Health)
 	If afPercent > 0.0 && fHealthPercent < afPercent

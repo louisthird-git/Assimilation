@@ -44,6 +44,15 @@ Function Update()
 EndFunction
 
 Function AffectFaction(Int aiFaction, Actor akActor)
+	If ASS_Util.InvalidFaction(aiFaction, "FEV.AffectFaction")
+		Return
+	EndIf
+
+	If akActor != None && akActor.IsDead()
+		ASS_Util.DetailedDebug("FEV: Skip affecting player as actor is dead")
+		Return
+	EndIf
+
 	If ASS_Util.BoolSetting("bFEVBodyMuscular:Areas")
 		ASS_Util.DetailedDebug("FEV: Making Actor body muscular")
 		ASS_Body.FEVBody(PlayerRef)

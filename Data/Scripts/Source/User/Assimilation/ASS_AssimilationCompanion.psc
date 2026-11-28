@@ -36,6 +36,8 @@ Group ModAssets
 		{Companions 02 Quest}
 	ActorValue Property AssimilationInfoCompanionCountAV Auto Const Mandatory
 		{the number of times the actor has been an assimilation companion or the total number of companions the Player has hired}
+	Int Property StopStage Auto Const Mandatory
+		{the stage where the quest stops}
 EndGroup
 
 ; ========================================
@@ -47,6 +49,11 @@ Bool Function CheckCompanion(ASS_Assimilation:AssimilationInfo info)
 
 	If info.pActor == None
 		ASS_Util.Debug(s + "Actor is not set")
+		Return false
+	EndIf
+
+	If info.pActor.IsDead()
+		ASS_Util.Debug(s + "Actor is dead")
 		Return false
 	EndIf
 
@@ -116,21 +123,17 @@ Bool Function StartCompanion(Actor akActor)
 	ASS_Util.Debug(s + ": Starting")
 
 	If !AssimilationCompanion01Quest.IsRunning()
-		StartCompanionQuest(AssimilationCompanion01Quest, akActor)
-		Return true
+		Return StartCompanionQuest(AssimilationCompanion01Quest, akActor)
 	ElseIf ASS_Companion01.GetActorRef() == None && ASS_Companion01.GetLastNewCompanion() == None
-		StartCompanionQuest(AssimilationCompanion01Quest, akActor, true)
-		Return true
+		Return StartCompanionQuest(AssimilationCompanion01Quest, akActor, true)
 	Else
 		ASS_Util.Debug(s + "Skipping 01 Quest")
 	EndIf
 
 	If !AssimilationCompanion02Quest.IsRunning()
-		StartCompanionQuest(AssimilationCompanion02Quest, akActor)
-		Return true
+		Return StartCompanionQuest(AssimilationCompanion02Quest, akActor)
 	ElseIf ASS_Companion02.GetActorRef() == None && ASS_Companion02.GetLastNewCompanion() == None
-		StartCompanionQuest(AssimilationCompanion02Quest, akActor, true)
-		Return true
+		Return StartCompanionQuest(AssimilationCompanion02Quest, akActor, true)
 	Else
 		ASS_Util.Debug(s + "Skipping 02 Quest")
 	EndIf
@@ -161,7 +164,11 @@ Bool Function IsCompanion(Actor akActor)
 	Return false
 EndFunction
 
-Function StartCompanionQuest(Quest akQuest, Actor akActor, Bool bStopFirst = false)
+Bool Function StartCompanionQuest(Quest akQuest, Actor akActor, Bool bStopFirst = false)
+	If akQuest == None
+		ASS_Util.Debug(GetName() + ": ERROR: no Quest provided when starting")
+		Return false
+	EndIf
 	String s = GetName() + ": " + akQuest.GetName() + ": "
 	If bStopFirst
 		ASS_Util.Debug(s + "Stopping")
@@ -170,8 +177,15 @@ Function StartCompanionQuest(Quest akQuest, Actor akActor, Bool bStopFirst = fal
 	EndIf
 	ASS_Util.Debug(s + "Starting")
 	ASS_Util.ActorKeyword(akActor, AssimilationCompanion)
-	akQuest.Start()
-	IncActorValues(akActor)
+	Bool bStarted = akQuest.Start()
+	If bStarted
+		ASS_Util.Debug(s + "Started")
+		IncActorValues(akActor)
+	Else
+		ASS_Util.Debug(s + "Not Started")
+		ASS_Util.ActorKeyword(akActor, AssimilationCompanion, true)
+	EndIf
+	Return bStarted
 EndFunction
 
 Function CheckCompanions()
@@ -209,11 +223,16 @@ Function StopCompanions()
 EndFunction
 
 Function StopCompanion(Quest akQuest)
+	If akQuest == None
+		ASS_Util.Debug(GetName() + ": ERROR: no Quest provided when stopping")
+		Return
+	EndIf
+
 	If akQuest.IsRunning()
-		If akQuest.GetStage() == 300
+		If akQuest.GetStage() == StopStage
 			akQuest.Stop()
 		Else
-			akQuest.SetStage(300)
+			akQuest.SetStage(StopStage)
 		EndIf
 	EndIf
 EndFunction

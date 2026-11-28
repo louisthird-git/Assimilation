@@ -41,6 +41,16 @@ Bool Function RewardPlayer(ASS_Assimilation:AssimilationInfo info)
 		Return false
 	EndIf
 
+	If info == None
+		ASS_Util.Debug(s + "None as no info about Gifts")
+		Return false
+	EndIf
+
+	If info.pActor == None
+		ASS_Util.Debug(s + "None as no Actor provided")
+		Return false
+	EndIf
+
 	String f = "Faction:" + ASS_Enum.GetFactionName(info.pFaction) + "(" + info.pFaction + ")"
 	If SameAlways(info.pFaction)
 		ASS_Util.Debug(s + "Always from same " + f)
@@ -63,13 +73,17 @@ Bool Function RewardPlayer(ASS_Assimilation:AssimilationInfo info)
 		EndIf
 	EndIf
 
-	ASS_Util.Debug(s + "Rewarding player")
+	ASS_Util.Debug(s + "Rewarding player Combat:" + info.pCombat + " Sex:" + info.pSex + " Help:" + info.pHelping + " Initial:" + info.pInitial)
+
 	ASS_Util.ConditionalActorKeyword(info.pCombat, info.pActor, AssimilationGiftorCombat)
 	ASS_Util.ConditionalActorKeyword(info.pSex, info.pActor, AssimilationGiftorSex)
 	ASS_Util.ConditionalActorKeyword(info.pHelping, info.pActor, AssimilationGiftorHelp)
 	ASS_Util.ConditionalActorKeyword(info.pInitial, info.pActor, AssimilationGiftorInitial)
-	AssimilationGiftQuest.Start()
-	Return true
+
+	Bool bStarted = AssimilationGiftQuest.Start()
+	ASS_Util.Debug(GetName() + ": Starting Gift quest, started? " + bStarted)
+
+	Return bStarted
 EndFunction
 
 Bool Function SameAlways(Int aiFaction)

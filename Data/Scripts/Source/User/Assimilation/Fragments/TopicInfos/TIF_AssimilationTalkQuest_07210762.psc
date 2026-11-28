@@ -8,6 +8,7 @@ Actor akSpeaker = akSpeakerRef as Actor
 Assimilation:ASS_Talk kmyQuest = GetOwningQuest() as Assimilation:ASS_Talk
 ;END AUTOCAST
 ;BEGIN CODE
+kmyQuest.Gifting = true
 kmyQuest.AidGift()
 ;END CODE
 EndFunction

@@ -27,12 +27,27 @@ Group TeleportAssets
 	Float Property DelayTime Auto Const Mandatory
 EndGroup
 
+Bool bInitialized = False
+Bool bStopping = False
+
 ; ================================================== EVENTS
 
 Event OnQuestInit()
+	If bInitialized || bStopping
+		Return
+	EndIf
+	bInitialized = True
+
 	ASS_Util.DetailedDebug("ASS_Teleport: Quest started, executing teleport sequence")
 	StartTimer(ScriptTimeout, 99) ; 99 = failsafe timer ID
 	DoTeleport()
+EndEvent
+
+Event OnQuestShutdown()
+	If bStopping
+		Return
+	EndIf
+	bStopping = True
 EndEvent
 
 Event OnTimer(int aiTimerID)
@@ -61,6 +76,11 @@ Function ShowFailedTeleportMessage()
 EndFunction
 
 Function DoTeleport()
+	If bStopping
+		ASS_Util.Debug("ASS_Teleport: Skipping teleport. Quest was already stopping.")
+		Return
+	EndIf
+
 	If PlayerRef == None
 		ASS_Util.Debug("ASS_Teleport: ERROR - PlayerRef is None, aborting teleport")
 		ShowFailedTeleportMessage()

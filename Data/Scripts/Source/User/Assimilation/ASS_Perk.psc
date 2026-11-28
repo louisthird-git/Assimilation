@@ -47,18 +47,22 @@ Function EnablePerk(Int aiFaction)
 		Return
 	EndIf
 	PerkInfo info = GetPerkInfo(aiFaction)
-	If info != None
+	If info != None && info.pPerk != None && !PlayerRef.HasPerk(info.pPerk)
 		ASS_Util.Log(GetName() + ": Adding Perk " + info.pPerk.GetName() + " for Faction:" + info.pFaction)
 		PlayerRef.AddPerk(info.pPerk)
 		ASS_Message.Show(53)
 		ASS_Message.Show(info.pMessage)
+	Else
+		ASS_Util.Log(GetName() + ": Did not add Perk " + info.pPerk.GetName() + " for Faction:" + info.pFaction)
 	EndIf
 EndFunction
 
 Function DisablePerk(Int aiFaction)
 	PerkInfo info = GetPerkInfo(aiFaction)
-	If info != None && PlayerRef.HasPerk(info.pPerk)
+	If info != None && info.pPerk != None && PlayerRef.HasPerk(info.pPerk)
 		ASS_Util.Log(GetName() + ": Removing Perk " + info.pPerk.GetName() + " for Faction:" + info.pFaction)
 		PlayerRef.RemovePerk(info.pPerk)
+	Else
+		ASS_Util.Log(GetName() + ": Did not remove Perk " + info.pPerk.GetName() + " for Faction:" + info.pFaction)
 	EndIf
 EndFunction

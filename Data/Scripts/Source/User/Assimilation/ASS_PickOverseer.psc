@@ -58,7 +58,19 @@ EndEvent
 Bool Function PickOverseer()
 	bStartPicking = true
 	String sName = GetName()
+
+	If ASS_Assimilation.GetAssimilationInfo() == None
+		ASS_Util.Debug(GetName() + ": No AssimilationInfo")
+		Return false
+	EndIf
+
 	Int iAssimilatedFaction = ASS_Assimilation.GetAssimilationInfo().pFaction
+
+	If iAssimilatedFaction < 0 || iAssimilatedFaction >= Locations.Length
+		ASS_Util.Debug(GetName() + ": Invalid faction index " + iAssimilatedFaction)
+		Return false
+	EndIf
+
 	String sAssimilatedFactionName = ASS_Enum.GetFactionName(iAssimilatedFaction)
 	ASS_Util.Debug(sName + ": Picking Overseer Faction:" + sAssimilatedFactionName + "(" + iAssimilatedFaction + ")")
 	LocationAlias loc_alias = Locations[iAssimilatedFaction]
@@ -114,8 +126,8 @@ Bool Function PickOverseer()
 	Else
 		ASS_Util.Debug(sName + ": No LocationAlias for Faction:" + sAssimilatedFactionName + "(" + iAssimilatedFaction + ")")
 	EndIf
-	Return false
 	bFinishPicking = true
+	Return false
 EndFunction
 
 Bool Function IsInFactionFormList(FormList akFormList, Actor akActor)

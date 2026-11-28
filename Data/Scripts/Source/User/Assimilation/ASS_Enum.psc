@@ -91,7 +91,7 @@ Group EnumHairArea
 	Int Property EAreaHairFacial = 2 AutoReadOnly
 		{Player facial hair is affected}
 	Int Property EAreaHairPubic = 3 AutoReadOnly
-		{Player public hair is affected}
+		{Player pubic hair is affected}
 	Int Property EAreaHairLocked = 4 AutoReadOnly
 		{Player hair is locked to a faction}
 	Int Property EAreaHairLockedRads = 5 AutoReadOnly
@@ -121,6 +121,10 @@ Group EnumConstantNames
 	String[] Property kHairAreaNames Auto Const Mandatory
 	String[] Property kSexNames Auto Const Mandatory
 	String[] Property kDifficultyNames Auto Const Mandatory
+EndGroup
+
+Group EnumStates
+	Bool[] Property bAssimilationFaction Auto Const Mandatory
 EndGroup
 
 ; ========================================
@@ -190,6 +194,13 @@ EndFunction
 
 String Function FN(Int aiFaction)
 	Return GetFactionName(aiFaction)
+EndFunction
+
+Bool Function IsAssimilationFaction(Int aiFaction)
+	If InvalidFaction(aiFaction)
+		Return False
+	EndIf
+	Return bAssimilationFaction[aiFaction]
 EndFunction
 
 String Function GetFactionName(Int aiFaction)

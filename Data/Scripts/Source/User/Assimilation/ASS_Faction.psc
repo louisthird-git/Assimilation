@@ -14,6 +14,8 @@ Group ModScripts
 		{Assimilation script}
 	Assimilation:ASS_Overseer Property ASS_Overseer Auto Const Mandatory
 		{Overseer script}
+	Assimilation:ASS_Talk Property ASS_Talk Auto Const Mandatory
+		{Talk script}
 	Assimilation:ASS_API Property ASS_API Auto Const Mandatory
 		{API script}
 EndGroup
@@ -115,6 +117,8 @@ Struct FactionStatus
 	Int pHelpFailure
 EndStruct
 
+Bool bProcessingFaction = false
+
 ; ======================================== ASSIMILATION
 
 Function Update()
@@ -135,6 +139,10 @@ Int Function GetAssimilatedFactionEnum(Int f = -1)
 	Return f
 EndFunction
 
+Bool Function SameAssimilatedFactionEnum(Int f)
+	Return GetAssimilatedFactionEnum() == f
+EndFunction
+
 Int Function GetActorFactionEnum(Actor a)
 	Return ASS_Util.DetermineFaction(a)
 EndFunction
@@ -143,7 +151,7 @@ Bool Function SameAssimilatedFaction(Actor a)
 	If a == None
 		Return False
 	EndIf
-	Return GetAssimilatedFactionEnum() == GetActorFactionEnum(a)
+	Return SameAssimilatedFactionEnum(GetActorFactionEnum(a))
 EndFunction
 
 Faction Function GetAssimilatedFaction(Faction f = None)
@@ -156,13 +164,23 @@ Faction Function GetAssimilatedFaction(Faction f = None)
 	Return f
 EndFunction
 
-Function AffectFaction(Int aiFaction, Actor akPartnerRef, Bool abRelocate, Bool abTheft, Bool abOverseer, Bool abDismiss, Bool abReward, Bool abCombat, Bool abHelping, Bool abSex, Bool abRape, Bool abHugging, Bool abKissing, Bool abPose, Bool abProstitution)
-	String s = "Faction: Skipping assimilation as "
-	If ASS_Util.CheckDebug(ASS_Util.InvalidFaction(aiFaction, "AffectFaction") || DetermineFaction(aiFaction) == None, s + "invalid Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")") || ASS_Util.CheckDebug(ASS_Assimilation.FinishingAssimilation(), s + "finishing the current assimilation") || ASS_Util.CheckDebug(PlayerRef.IsDead(), s + "player is dead") || ASS_Util.CheckDebug(akPartnerRef.IsDead(), s + "partner is dead")
+Function AffectFaction(Int aiFaction, Actor akPartnerRef, Bool abRelocate, Bool abTheft, Bool abOverseer, Bool abDismiss, Bool abReward, Bool abCombat, Bool abHelp, Bool abSex, Bool abRape, Bool abHug, Bool abKiss, Bool abPose, Bool abProstitution)
+	If bProcessingFaction
+		ASS_Util.DetailedDebug("Faction: Skipping AffectFaction due to active processing lock")
 		Return
 	EndIf
 
-	If Assimilated()
+	String s = "Faction: Skipping assimilation as "
+	If ASS_Util.CheckDebug(ASS_Util.InvalidFaction(aiFaction, "Faction.AffectFaction") || DetermineFaction(aiFaction) == None, s + "invalid Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")") || ASS_Util.CheckDebug(ASS_Assimilation.FinishingAssimilation(), s + "finishing the current assimilation") || ASS_Util.CheckDebug(PlayerRef.IsDead(), s + "player is dead") || ASS_Util.CheckDebug(akPartnerRef == None, s + "partner is none") || ASS_Util.CheckDebug(akPartnerRef.IsDead(), s + "partner is dead")
+		Return
+	EndIf
+
+	bProcessingFaction = true
+
+	Bool bAssimilated = Assimilated()
+	ASS_Util.DetailedDebug("Faction: Create AssimilationInfo. Faction:" + aiFaction + " Partner:" + akPartnerRef + " Initial:" + !bAssimilated + " Relocate:" + abRelocate + " Theft:" + abTheft + " Overseer:" + abOverseer + " Dismiss:" + abDismiss + " Reward:" + abReward + " Combat:" + abCombat + " Help:" + abHelp + " Sex:" + abSex + " Rape:" + abRape + " Hug:" + abHug + " Kiss:" + abKiss + " Pose:" + abPose + " Prostitution:" + abProstitution)
+	ASS_Assimilation:AssimilationInfo info = ASS_Assimilation.CreateAssimilationInfo(aiFaction, akPartnerRef, !bAssimilated, abRelocate, abTheft, abOverseer, abDismiss, abReward, abCombat, abHelp, abSex, abRape, abHug, abKiss, abPose, abProstitution)
+	If bAssimilated
 		If GetAssimilatedFactionEnum() < 0
 			; error recovery as quest running with unassimilated faction number
 			Int iState = AssimilationState.GetValue() as Int
@@ -174,22 +192,73 @@ Function AffectFaction(Int aiFaction, Actor akPartnerRef, Bool abRelocate, Bool 
 				AssimilationQuest.SetStage(FailedStage)
 			Else
 				ASS_Util.Debug(s + "scripts are currently changing assimilation settings")
-				Return
 			EndIf
 		Else	
-			ASS_Assimilation.SetAssimilationInfo(ASS_Assimilation.CreateAssimilationInfo(aiFaction, akPartnerRef, false, abRelocate, abTheft, abOverseer, abDismiss, abReward, abCombat, abHelping, abSex, abRape, abHugging, abKissing, abPose, abProstitution))
+			ASS_Assimilation.SetAssimilationInfo(info)
 			ASS_Assimilation.Repeat()
 		EndIf
 	Else
 		; do not start assimilation as player is still running AAF animations or busy with AAF Violate
 		If ASS_Deps.IsPlayerBusy()
 			ASS_Util.Debug(s + "player is busy running animations")
-			Return
 		Else
 			AssimilationQuest.Start()
-			ASS_Assimilation.SetAssimilationInfo(ASS_Assimilation.CreateAssimilationInfo(aiFaction, akPartnerRef, true, abRelocate, abTheft, abOverseer, abDismiss, abReward, abCombat, abHelping, abSex, abRape, abHugging, abKissing, abPose, abProstitution))
+			ASS_Assimilation.SetAssimilationInfo(info)
 		EndIf
 	EndIf
+
+	bProcessingFaction = false
+EndFunction
+
+Function FinishAssimilation()
+	If Assimilated()
+		Int iAssimilatedFaction = GetAssimilatedFactionEnum()
+		String sAssimilatedName = ASS_Enum.GetFactionName(iAssimilatedFaction)
+		ASS_Util.Debug("Faction: Finishing assimilation with delay for Faction:" + sAssimilatedName + "(" + iAssimilatedFaction + ")")
+		ASS_Assimilation.FinishAssimilationWithDelay(iAssimilatedFaction, sAssimilatedName)
+	EndIf
+EndFunction
+
+Bool Function CheckAssimilationCompletion(Bool abFinish = true)
+	Int iFaction = GetAssimilatedFactionEnum()
+	Bool bAssimilated = Assimilated()
+	Bool bMaxRep = IsMaxRep(iFaction)
+	Bool bRepMaxPayback = ASS_Util.BoolSetting("bRepMaxPayback:Assimilation")
+	Bool bRepHelpFinish = ASS_Util.BoolSetting("bRepHelpFinish:Assimilation")
+	Bool bHelpQuestsRunning = ASS_Talk.AnyHelpQuestsRunning()
+	ASS_Util.DetailedDebug("Faction: Checking for assimilation completion for Faction:" + iFaction + " Assimilated:" + bAssimilated + " MaxRep:" + bMaxRep + " MaxRepIsPayback:" + bRepMaxPayback + " MustFinishHelpQuests:" + bRepHelpFinish + " HelpQuestsRunning:" + bHelpQuestsRunning + " FinishIfComplete:" + abFinish)
+	If bAssimilated && bMaxRep && bRepMaxPayback && (!bRepHelpFinish || !bHelpQuestsRunning)
+		If abFinish
+			FinishAssimilation()
+		EndIf
+		Return true
+	EndIf
+	Return false
+EndFunction
+
+; ======================================== PAYBACK
+
+Bool Function UpdatePaybackBase(Bool abCombat, Bool abHelp, Bool abSex, Bool abRape, Bool abHug, Bool abKiss, Bool abPose, Bool abProstitution)
+	If Assimilated()
+		Int iAssimilatedFaction = GetAssimilatedFactionEnum()
+		String sAssimilatedName = ASS_Enum.GetFactionName(iAssimilatedFaction)
+		ASS_Util.Debug("Faction: Updating payback for Faction:" + sAssimilatedName + "(" + iAssimilatedFaction + ") Combat:" + abCombat + " Help:" + abHelp + " Sex:" + abSex + " Rape:" + abRape + " Hug:" + abHug + " Kiss:" + abKiss + " Pose:" + abPose + " Prostitution:" + abProstitution)
+		ASS_Assimilation:AssimilationInfo info = ASS_Assimilation.CreateAssimilationInfo(iAssimilatedFaction, None, false, false, false, false, false, false, abCombat, abHelp, abSex, abRape, abHug, abKiss, abPose, abProstitution)
+		Return ASS_Assimilation.UpdatePayback(info)
+	EndIf
+	Return false
+EndFunction
+
+Bool Function UpdatePaybackCombat()
+	Return UpdatePaybackBase(true, false, false, false, false, false, false, false)
+EndFunction
+
+Bool Function UpdatePaybackHelp()
+	Return UpdatePaybackBase(false, true, false, false, false, false, false, false)
+EndFunction
+
+Bool Function UpdatePaybackSex(Bool abRape, Bool abHug, Bool abKiss, Bool abPose, Bool abProstitution)
+	Return UpdatePaybackBase(false, false, true, abRape, abHug, abKiss, abPose, abProstitution)
 EndFunction
 
 ; ======================================== FACTION INFO
@@ -335,7 +404,7 @@ Function IncRepNonFactionKilled(Actor akKiller, Int f, Int i = 1)
 		Return
 	EndIf
 
-	If akKiller == PlayerRef
+	If akKiller != None && akKiller == PlayerRef
 		kStatus[f].pRepNonFactionKilledPlayer += i
 		AssimilationInfoRepNonFactionKilledPlayer.SetValueInt(kStatus[f].pRepNonFactionKilledPlayer)
 	Else
@@ -423,47 +492,71 @@ EndFunction
 ; ======================================== REPUTATION
 
 ; Return Range: 0.0 to MaxRep
-Float Function UpdateRepAssimilationRewind()
-	Return UpdateRep("fRepLossRewind:Assimilation", true, true)
+Float Function UpdateRepAssimilationRewind(Bool abFinish = true)
+	Float fRep = UpdateRep("fRepLossRewind:Assimilation", true, true)
+	If abFinish
+		CheckAssimilationCompletion(abFinish)
+	EndIf
+	Return fRep
 EndFunction
 
 ; Return Range: 0.0 to MaxRep
-Float Function UpdateRepAssimilationFinish(Bool abKickout)
+Float Function UpdateRepAssimilationFinish(Bool abKickout, Bool abFinish = true)
+	Float fRep
 	If abKickout
-		Return UpdateRep("fRepLossKickOut:Assimilation", true, true)
+		fRep = UpdateRep("fRepLossKickOut:Assimilation", true, true)
 	Else
-		Return UpdateRep("fRepGainPaidUp:Assimilation", false, true)
+		fRep = UpdateRep("fRepGainPaidUp:Assimilation", false, true)
 	EndIf
+	If abFinish
+		CheckAssimilationCompletion(abFinish)
+	EndIf
+	Return fRep
 EndFunction
 
 ; Return Range: 0.0 to MaxRep
-Float Function UpdateRepHelp(Bool abSuccess)
+Float Function UpdateRepHelp(Bool abSuccess, Bool abFinish = true)
+	Float fRep
 	If abSuccess
-		Return UpdateRep("fRepGainHelpSuccess:Assimilation", false, true)
+		fRep = UpdateRep("fRepGainHelpSuccess:Assimilation", false, true)
 	Else
-		Return UpdateRep("fRepLossHelpFailure:Assimilation", true, true)
+		fRep = UpdateRep("fRepLossHelpFailure:Assimilation", true, true)
 	EndIf
+	If abFinish
+		CheckAssimilationCompletion(abFinish)
+	EndIf
+	Return fRep
 EndFunction
 
 ; Return Range: 0.0 to MaxRep
-Float Function UpdateRepSex(Bool abIsInFaction)
+Float Function UpdateRepSex(Bool abIsInFaction, Bool abFinish = true)
+	Float fRep
 	If abIsInFaction
-		Return UpdateRep("fRepGainFactionSex:Assimilation", false, true)
+		fRep = UpdateRep("fRepGainFactionSex:Assimilation", false, true)
 	Else
-		Return UpdateRep("fRepLossNonFactionSex:Assimilation", true, true)
+		fRep = UpdateRep("fRepLossNonFactionSex:Assimilation", true, true)
 	EndIf
+	If abFinish
+		CheckAssimilationCompletion(abFinish)
+	EndIf
+	Return fRep
 EndFunction
 
 ; Return Range: 0.0 to MaxRep
-Float Function UpdateRepSupport(Bool abSupport = true)
+Float Function UpdateRepSupport(Bool abSupport = true, Bool abFinish = true)
+	Float fRep
 	If abSupport
-		Return UpdateRep("fRepGainSupport:Assimilation", false, true)
+		fRep = UpdateRep("fRepGainSupport:Assimilation", false, true)
 	Else
-		Return UpdateRep("fRepLossSupport:Assimilation", true, true)
+		fRep = UpdateRep("fRepLossSupport:Assimilation", true, true)
 	EndIf
+	If abFinish
+		CheckAssimilationCompletion(abFinish)
+	EndIf
+	Return fRep
 EndFunction
 
-Function Killed(Actor akVictim, Actor akKiller, Bool abIsInFaction)
+Function Killed(Actor akVictim, Actor akKiller, Bool abIsInFaction, Bool abFinish = true)
 	String sVictimName = "None"
 	If akVictim != None
 		sVictimName = akVictim.GetDisplayName()
@@ -496,7 +589,10 @@ Function Killed(Actor akVictim, Actor akKiller, Bool abIsInFaction)
 				fNewRep = UpdateRep("fRepGainKillEnemy:Assimilation", false, false)
 			EndIf
 		EndIf
-		ASS_Assimilation.RepCombat(iFaction, abIsInFaction, fNewRep)
+		ASS_Assimilation.RepCombat(abIsInFaction, fNewRep)
+		If abFinish
+			CheckAssimilationCompletion(abFinish)
+		EndIf
 	Else
 		ASS_Util.DetailedDebug("Faction: Actor:" + sVictimName + " InFaction:" + abIsInFaction + " was killed by Killer:" + sKillerName + " while not-assimilated")
 		ASS_Assimilation.StopTimers()
@@ -524,9 +620,9 @@ Function ClearRep(Int f)
 	SetRep(f, 0.0)
 EndFunction
 
-Bool Function IsMaxRep(Int f)
+Bool Function IsMaxRep(Int aiFaction)
 	Float fRepMax = ASS_Util.IntSetting("iRepMax:Assimilation") as Float
-	Float fRepCurrent = GetRep(f) as Float
+	Float fRepCurrent = GetRep(aiFaction) as Float
 	Bool bAtMax = fRepCurrent >= fRepMax
 	ASS_Util.DetailedDebug("Faction: Reputation AtMax:" + bAtMax + " Current:" + fRepCurrent + " Max:" + fRepMax)
 	Return bAtMax
@@ -657,6 +753,9 @@ Float Function GetRepPercent(Int f)
 	If fRep > fRepMax
 		fRep = fRepMax
 	EndIf
+	If fRepMax <= 0.0
+		Return 0.0
+	EndIf
 	Return fRep / fRepMax
 EndFunction
 
@@ -679,5 +778,9 @@ Float Function GetAssimilatedRepPercent()
 EndFunction
 
 Int Function GetAssimilatedRepAmount(Int i)
+	Return Math.Ceiling(GetAssimilatedRepPercent() * i)
+EndFunction
+
+Float Function GetAssimilatedRepAmountFloat(Float i)
 	Return Math.Ceiling(GetAssimilatedRepPercent() * i)
 EndFunction

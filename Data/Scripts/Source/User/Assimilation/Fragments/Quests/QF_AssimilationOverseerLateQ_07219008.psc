@@ -11,6 +11,10 @@ EndFunction
 
 ;BEGIN FRAGMENT Fragment_Stage_0200_Item_00
 Function Fragment_Stage_0200_Item_00()
+;BEGIN AUTOCAST TYPE Assimilation:ASS_LateOverseer
+Quest __temp = self as Quest
+Assimilation:ASS_LateOverseer kmyQuest = __temp as Assimilation:ASS_LateOverseer
+;END AUTOCAST
 ;BEGIN CODE
 SetObjectiveDisplayed(10)
 ;END CODE
@@ -19,18 +23,28 @@ EndFunction
 
 ;BEGIN FRAGMENT Fragment_Stage_0300_Item_00
 Function Fragment_Stage_0300_Item_00()
+;BEGIN AUTOCAST TYPE Assimilation:ASS_LateOverseer
+Quest __temp = self as Quest
+Assimilation:ASS_LateOverseer kmyQuest = __temp as Assimilation:ASS_LateOverseer
+;END AUTOCAST
 ;BEGIN CODE
 SetObjectiveCompleted(10)
 SetObjectiveDisplayed(20)
+kmyQuest.EvaluateLeaderPackage()
 ;END CODE
 EndFunction
 ;END FRAGMENT
 
 ;BEGIN FRAGMENT Fragment_Stage_0400_Item_00
 Function Fragment_Stage_0400_Item_00()
+;BEGIN AUTOCAST TYPE Assimilation:ASS_LateOverseer
+Quest __temp = self as Quest
+Assimilation:ASS_LateOverseer kmyQuest = __temp as Assimilation:ASS_LateOverseer
+;END AUTOCAST
 ;BEGIN CODE
 SetObjectiveCompleted(20)
 SetObjectiveDisplayed(30)
+kmyQuest.EvaluateLeaderPackage()
 ;END CODE
 EndFunction
 ;END FRAGMENT

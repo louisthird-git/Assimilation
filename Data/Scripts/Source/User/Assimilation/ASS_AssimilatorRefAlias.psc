@@ -3,9 +3,13 @@ Scriptname Assimilation:ASS_AssimilatorRefAlias extends ReferenceAlias
 
 Group ModScripts
 	Assimilation:ASS_Util Property ASS_Util Auto Const Mandatory
-		{utilities script}
+		{Utilities script}
+	Assimilation:ASS_Faction Property ASS_Faction Auto Const Mandatory
+		{Faction script}
 	Assimilation:ASS_Assimilation Property ASS_Assimilation Auto Const Mandatory
-		{assimilation script}
+		{Assimilation script}
+	Assimilation:ASS_Retribution Property ASS_Retribution Auto Const Mandatory
+		{Retribution script}
 EndGroup
 
 Group GameAssets
@@ -18,9 +22,13 @@ Group ModAssets
 		{the reference starting distance to player}
 EndGroup
 
+Bool bAssimilationFriendsRetribution
+
 ; ======================================== EVENTS
 
 Event OnAliasInit()
+	bAssimilationFriendsRetribution = ASS_Util.BoolSetting("bAssimilationFriends:Retribution")
+
 	Actor kActor = GetActorRef()
 	If kActor == None
 		ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AliasInit: Assimilator Actor is not set")
@@ -38,13 +46,18 @@ EndEvent
 
 Event OnAliasReset()
 	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AliasReset: Assimilator:" + GetActorRef())
+	bAssimilationFriendsRetribution = ASS_Util.BoolSetting("bAssimilationFriends:Retribution")
 EndEvent
 
 Event OnAliasShutdown()
 	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AliasShutdown: Assimilator:" + GetActorRef())
 EndEvent
 
-Event OnDying(Actor akKiller)
-	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": Assimilator:" + GetActorRef() + " was killed by Actor:" + akKiller)
+Event OnDeath(Actor akKiller)
+	Actor kActor = GetActorRef()
+	ASS_Util.DetailedDebug(GetOwningQuest().GetName() + ": AssimilatorRef Actor:" + kActor + " was killed by Actor:" + akKiller)
+	If akKiller == PlayerRef && bAssimilationFriendsRetribution && kActor != None
+		ASS_Retribution.StartRetribution(kActor)
+	EndIf
 	ASS_Assimilation.CleanupDialog()
 EndEvent

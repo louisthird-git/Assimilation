@@ -24,8 +24,6 @@ Group GameAssets
 EndGroup
 
 Group ModAssets
-	Quest Property AssimilationBehaviorQuest Auto Const Mandatory
-		{Behavior quest}
 	Perk Property AssimilationDamagePerk Auto Const Mandatory
 		{damage to face perk}
 	Keyword Property AssimilationFaceDamage Auto Const Mandatory
@@ -96,7 +94,7 @@ EndGroup
 Bool bMatching = false
 Int iPickTimerId = 1
 
-; Body settings
+; Face settings
 Bool bAreaNotifications
 Int iFactionAffected
 
@@ -130,7 +128,7 @@ Function RefreshOnLoad()
 EndFunction
 
 Function InitMatchArray()
-	If kMatches == None
+	If kMatches == None || kMatches.Length != kTint.Length
 		kMatches = new Int[kTint.Length]
 		Int i = 0
 		While i < kTint.Length
@@ -147,10 +145,6 @@ Function InitPicks(Bool abForce = false)
 			Int n = MatchTints(f)
 			kPicks[f] = PickRandomTint(n)
 			ASS_Util.DetailedDebug("Face: Cached Matches:" + n + " Tint:" + kPicks[f] + " for Faction:" + ASS_Enum.GetFactionName(f) + "(" + f + ")")
-			If AssimilationBehaviorQuest.IsRunning()
-				ASS_Util.Debug("Face: Behavior pick stop")
-				Return
-			EndIf
 		EndIf
 		f += 1
 	EndWhile
@@ -158,6 +152,10 @@ Function InitPicks(Bool abForce = false)
 EndFunction
 
 ; ======================================== EVENTS
+
+Event OnQuestInit()
+	ReadSettings()
+EndEvent
 
 Event OnTimer(int aiTimerID)
 	If aiTimerID == iPickTimerId
@@ -233,9 +231,18 @@ Bool Function IsDepsAvailable()
 	Return bSFTAvailable
 EndFunction
 
-Function AffectFaction(Int aiFaction, Actor akSourceActor)
+Function AffectFaction(Int aiFaction, Actor akActor)
+	If ASS_Util.InvalidFaction(aiFaction, "Face.AffectFaction")
+		Return
+	EndIf
+
 	If !IsDepsAvailable()
 		ASS_Util.DetailedDebug("Face: Skip affect as dependencies not available")
+		Return
+	EndIf
+
+	If akActor != None && akActor.IsDead()
+		ASS_Util.DetailedDebug("Face: Skip affect as actor is dead")
 		Return
 	EndIf
 
@@ -258,7 +265,7 @@ Function AffectFaction(Int aiFaction, Actor akSourceActor)
 			kPicks[aiFaction] = -1
 			StartTimer(PickTimerDelay, iPickTimerId)
 
-			ASS_API.SFC(aiFaction, akSourceActor)
+			ASS_API.SFC(aiFaction, akActor)
 
 			If h.pDamage
 				If !PlayerRef.HasKeyword(AssimilationFaceDamage)
@@ -317,6 +324,10 @@ Int Function PickRandomTint(Int n)
 EndFunction
 
 Int Function MatchTints(Int aiFaction, Bool abDamage = false, Bool abMakeup = false)
+	If ASS_Util.InvalidFaction(aiFaction, "MatchTints")
+		Return 0
+	EndIf
+
 	If bMatching
 		ASS_Util.Debug("Face: Skip match as already matching")
 		Return 0
@@ -328,6 +339,12 @@ Int Function MatchTints(Int aiFaction, Bool abDamage = false, Bool abMakeup = fa
 
 	Int iSex = ASS_Util.GetPlayerSex()
 	Int[] kIndex = GetIndex(aiFaction)
+
+	If kIndex == None
+		bMatching = false
+		Return 0
+	EndIf
+
 	ASS_Util.Debug("Face: Matching against " + kIndex.Length + " items for Faction:" + ASS_Enum.GetFactionName(aiFaction) + "(" + aiFaction + ")" + " Sex:" + ASS_Enum.GetSexName(iSex) + "(" + iSex + ") Damage:" + abDamage + " Makeup:" + abMakeup)
 
 	Int i = 0

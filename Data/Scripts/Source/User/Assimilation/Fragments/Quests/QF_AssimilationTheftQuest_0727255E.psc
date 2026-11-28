@@ -38,7 +38,7 @@ Quest __temp = self as Quest
 Assimilation:ASS_Theft kmyQuest = __temp as Assimilation:ASS_Theft
 ;END AUTOCAST
 ;BEGIN CODE
-kmyQuest.MoveActorGearFromContainer()
+kmyQuest.MovePlayerGearFromContainer()
 SetActive(false)
 CompleteAllObjectives()
 Stop()

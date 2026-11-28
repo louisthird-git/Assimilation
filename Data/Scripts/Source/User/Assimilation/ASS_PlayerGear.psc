@@ -16,6 +16,8 @@ EndGroup
 ; ======================================== EVENTS
 
 Event OnActivate(ObjectReference akActionRef)
+	; if the player is trying to unlock the container and the container is locked and in the locked stage and is allowed to be unlocked
+	; then unlock it and go to the unlocked stage
 	If akActionRef == Game.GetPlayer() && GetOwningQuest().GetStage() == LockedStage && GetReference().IsLocked() && ASS_Theft.IsUnlocked()
 		GetReference().Unlock()
 		GetOwningQuest().SetStage(UnlockedStage)

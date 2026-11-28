@@ -10,10 +10,12 @@ Group ModScripts
 		{Message script}
 	Assimilation:ASS_Main Property ASS_Main Auto Const Mandatory
 		{Main script}
-	Assimilation:ASS_Faction Property ASS_Faction Auto Const Mandatory
-		{Faction script}
+	Assimilation:ASS_Ending Property ASS_Ending Auto Const Mandatory
+		{Ending script}
 	Assimilation:ASS_PlayerBehavior Property ASS_PlayerBehavior Auto Const Mandatory
 		{Player Behavior script}
+	Assimilation:ASS_CombatantsBehavior Property ASS_CombatantsBehavior Auto Const Mandatory
+		{Combatants Behavior script}
 	Assimilation:ASS_Greeting Property ASS_Greeting Auto Const Mandatory
 		{Force Greeting script}
 EndGroup
@@ -28,40 +30,35 @@ Group ModAssets
 		{Endings Quest}
 	Quest Property AssimilationQuest Auto Const Mandatory
 		{Assimilation Quest}
+	Quest Property AssimilationGiftQuest Auto Const Mandatory
+		{Gift Quest}
 	ReferenceAlias Property Alias_Partner Auto Const Mandatory
 		{The partner}
-	RefCollectionAlias Property Alias_Combatants Auto Const Mandatory
-		{The combatants}
 
 	Int Property StartingStage Auto Const Mandatory
 		{the quest starting stage}
 	Int Property AffectStage Auto Const Mandatory
 		{the stage where the player is affected}
+	Int Property WaitStage Auto Const Mandatory
+		{the stage where enemies are in a pacification wait}
+	Int Property DoneStage Auto Const Mandatory
+		{the stage where the quest is done}
 	Int Property AffectDistance Auto Const Mandatory
 		{the distance where the affect is forced}
-
-	GlobalVariable Property AssimilationRelocate Auto Const Mandatory
-		{Is relocation allowed?}
-	GlobalVariable Property AssimilationTheft Auto Const Mandatory
-		{Is theft allowed?}
-	GlobalVariable Property AssimilationOverseer Auto Const Mandatory
-		{Is overseer allowed?}
-	GlobalVariable Property AssimilationDismiss Auto Const Mandatory
-		{Is companion dismiss allowed?}
-	GlobalVariable Property AssimilationReward Auto Const Mandatory
-		{Is reward allowed?}
+	Float Property QuestWaitTime Auto Const Mandatory
+		{the amount of time to wait for dependent quests}
 
 	Keyword Property AssimilationPartner Auto Const Mandatory
 		{Partner keyword}
 	Keyword Property AssimilationCombat Auto Const Mandatory
 		{Partner from Combat keyword}
-	Keyword Property AssimilationReserved Auto Const Mandatory
-		{Reference has already been reserved}
 EndGroup
 
 Actor kSavedPartner
 Bool bForceAffect = false
 Bool bWait = true
+Bool bInitialized = false
+Bool bStopping = false
 
 ; ======================================== EVENTS
 
@@ -70,16 +67,30 @@ Event Assimilation:ASS_Greeting.OnForceGreetTimeout(Assimilation:ASS_Greeting ak
 EndEvent
 
 Event OnQuestInit()
+	If bInitialized || bStopping
+		Return
+	EndIf
+	bInitialized = true
+	bForceAffect = false
+
 	Bool bPacificationIdle = ASS_Util.BoolSetting("bPacificationIdle:General")
 	ASS_PlayerBehavior.SetPacificationIdle(bPacificationIdle)
 	ASS_Util.DetailedDebug(GetName() + ": Init PacificationIdle:" + bPacificationIdle)
+
 	RegisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
+
 	ASS_Message.Show(204)
 EndEvent
 
 Event OnQuestShutdown()
-	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
+	If bStopping
+		Return
+	EndIf
+	bStopping = true
+	bForceAffect = false
+
 	ASS_Util.DetailedDebug(GetName() + ": Shutdown")
+	UnregisterForCustomEvent(ASS_Greeting, "OnForceGreetTimeout")
 EndEvent
 
 Event OnReset()
@@ -119,13 +130,14 @@ EndFunction
 ; ======================================== UTILITY
 
 Function ForceAffect()
-	If bForceAffect
+	If bForceAffect || bStopping
 		Return
 	EndIf
 	bForceAffect = true
 	Actor kActor = GetPartner()
 	If kActor == None || kActor.IsDead() || GetStage() != StartingStage 
 		ASS_Util.DetailedDebug(GetName() + ": Affect Skipped Actor:" + kActor + " Stage:" + GetStage())
+		bForceAffect = false
 		Return
 	EndIf
 	ASS_Message.Show(154)
@@ -133,45 +145,62 @@ Function ForceAffect()
 	SetStage(AffectStage)
 EndFunction
 
-Bool Function Affect()
+Function Affect()
+	If bStopping
+		Return
+	EndIf
+
 	Actor kActor = GetPartner()
-	Bool bRelocate = AssimilationRelocate.GetValue() as Bool
-	Bool bTheft = AssimilationTheft.GetValue() as Bool
-	Bool bOverseer = AssimilationOverseer.GetValue() as Bool
-	Bool bDismiss = AssimilationDismiss.GetValue() as Bool
-	Bool bReward = AssimilationReward.GetValue() as Bool
+	If kActor == None
+		ASS_Util.DetailedDebug(GetName() + ": Skipping affect as Partner is None")
+		Return
+	EndIf
+
+	If kActor.IsDead()
+		ASS_Util.DetailedDebug(GetName() + ": Skipping affect for dead Partner:" + kActor)
+		Return
+	EndIf
+
 	Bool bAssimilatedBefore = AssimilationQuest.IsRunning()
-	ASS_Main.AffectActor(kActor, bRelocate, bTheft, bOverseer, bDismiss, bReward)
+
+	ASS_Main.AffectActor(kActor)
+
 	Bool bAssimilatedAfter = AssimilationQuest.IsRunning()
+
 	Bool bJustAssimilated = !bAssimilatedBefore && bAssimilatedAfter
+
 	ASS_Util.DetailedDebug(GetName() + ": JustAssimlated:" + bJustAssimilated)
+
 	If bJustAssimilated
 		ASS_PlayerBehavior.SetInPowerArmor(false)
+		StartWait()
 	Else
-		StartEnding(kActor)
-	EndIf
-	Return bJustAssimilated
-EndFunction
-
-Function StartEnding(Actor akActor)
-	Bool bEnable = ASS_Util.BoolSetting("bEnable:General")
-	Bool bEnableEndings = ASS_Util.BoolSetting("bEnable:Endings")
-	Bool bRomanceEnabled = ASS_Util.BoolSetting("bSexEnable:Talk")
-	If !bEnable || !bEnableEndings || !bRomanceEnabled || akActor == None
-		ASS_Util.Debug(GetName() + ": Skip Ending due to settings. Enable:" + bEnable + " EnableEndings:" + bEnableEndings + " RomanceEnabled:" + bRomanceEnabled + " Partner:" + akActor)
-	Else
-		Int iFaction = ASS_Util.DetermineFaction(akActor)
-		If SameAlways(iFaction) || ASS_Util.EndingFactionChancePasses(iFaction)
-			ASS_Util.Debug(GetName() + ": Start Ending for Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ") Partner:" + akActor + " AssimilationPartner:" + akActor.HasKeyword(AssimilationPartner) + " AssimilationCombat:" + akActor.HasKeyword(AssimilationCombat))
-			Bool bStarted = AssimilationEndingQuest.Start()
-			ASS_Util.Debug(GetName() + ": Attempted to start Ending quest, success? " + bStarted)
+		; try to wait for gift quest to finish so you can get a gift and then get an ending
+		Bool bFinished = !AssimilationGiftQuest.IsRunning()
+		If !bFinished
+			ASS_Util.DetailedDebug(GetName() + ": Waiting " + QuestWaitTime + " as Gift quest not finished")
+			bFinished = ASS_Util.WaitForQuestToFinish(AssimilationGiftQuest, QuestWaitTime)
+		EndIf
+		If bFinished
+			ASS_Util.DetailedDebug(GetName() + ": Gift quest finished")
+			; for new assimilation companions and their dialogue it may mean that ending starts and then times out which means no ending for new companions
+			If !ASS_Ending.StartEnding(kActor)
+				StartWait()
+			EndIf
 		Else
-			ASS_Util.Debug(GetName() + ": Ending faction chance setting failed for Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ") Partner:" + akActor)
+			ASS_Util.DetailedDebug(GetName() + ": Gift quest did not finish")
+			StartWait()
 		EndIf
 	EndIf
 EndFunction
 
 Function StartWait()
+	If IsRunning()
+		SetStage(WaitStage)
+	EndIf
+EndFunction
+
+Function DoPacificationWait()
 	ASS_PlayerBehavior.UnlockActorRef()
 	Float f = ASS_Util.IntSetting("iPacification:General") as Float
 	If f > 0
@@ -181,6 +210,7 @@ Function StartWait()
 			Utility.Wait(f)
 		EndWhile
 	EndIf
+	SetStage(DoneStage)
 EndFunction
 
 Function ResetWait()
@@ -201,13 +231,6 @@ Function RemoveKeywords(Actor akActor = None)
 	EndIf
 EndFunction
 
-Bool Function SameAlways(Int aiFaction)
-	Return ASS_Faction.Assimilated() && aiFaction == ASS_Faction.GetAssimilatedFactionEnum() && ASS_Util.BoolSetting("bSameAlwaysOccurs:Endings")
-EndFunction
-
 Function AddCombatant(Actor akActor)
-	If Alias_Combatants != None && akActor != None && Alias_Combatants.Find(akActor) < 0 && !akActor.HasKeyword(AssimilationReserved)
-		Alias_Combatants.AddRef(akActor)
-		RegisterForHitEvent(akActor)
-	EndIf
+	ASS_CombatantsBehavior.AddCombatant(akActor)
 EndFunction

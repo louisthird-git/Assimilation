@@ -5,6 +5,6 @@ Group ModScripts
 		{Talk script}
 EndGroup
 
-Event OnInit()
+Event OnAliasInit()
 	ASS_Talk.StartMasturbation()
 EndEvent

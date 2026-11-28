@@ -20,9 +20,7 @@ Quest __temp = self as Quest
 Assimilation:ASS_Behavior kmyQuest = __temp as Assimilation:ASS_Behavior
 ;END AUTOCAST
 ;BEGIN CODE
-If !kmyQuest.Affect()
-   SetStage(200)
-EndIf
+kmyQuest.Affect()
 ;END CODE
 EndFunction
 ;END FRAGMENT
@@ -34,10 +32,7 @@ Quest __temp = self as Quest
 Assimilation:ASS_Behavior kmyQuest = __temp as Assimilation:ASS_Behavior
 ;END AUTOCAST
 ;BEGIN CODE
-kmyQuest.StartWait()
-If !IsStageDone(300)
-    SetStage(300)
-EndIf
+kmyQuest.DoPacificationWait()
 ;END CODE
 EndFunction
 ;END FRAGMENT

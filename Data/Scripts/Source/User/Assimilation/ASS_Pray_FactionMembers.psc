@@ -9,7 +9,7 @@ Group ModScripts
 		{Faction script}
 EndGroup
 
-Event OnInit()
+Event OnAliasInit()
 	If GetCount() > 0
 		ASS_Message.Show(166)
 		ASS_Faction.UpdateRepSupport()

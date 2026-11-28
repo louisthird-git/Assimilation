@@ -24,6 +24,8 @@ Group ModScripts
 		{Advanced Needs 76 script}
 	Assimilation:ASS_Behavior Property ASS_Behavior Auto Const Mandatory
 		{Behavior script}
+	Assimilation:ASS_ClosestBoss Property ASS_ClosestBoss Auto Const Mandatory
+		{Closest boss script}
 EndGroup
 
 Group GameAssets
@@ -180,6 +182,7 @@ Bool bBodyRadsGhoulish
 Bool bNoiseSwingBash
 Bool bNoiseJump
 Bool bNoiseSwim
+Bool bRetributionBosses
 
 ; ======================================== INITIALIZE
 
@@ -259,6 +262,7 @@ Function UpdateSettings()
 	iFaceSleepHeals = ASS_Util.IntSetting("iFaceSleepHeals:Areas")
 	iSkinStimpakHeals = ASS_Util.IntSetting("iSkinStimpakHeals:Areas")
 	iSkinSleepHeals = ASS_Util.IntSetting("iSkinSleepHeals:Areas")
+	bRetributionBosses = ASS_Util.BoolSetting("bRetributionBosses:Retribution")
 EndFunction
 
 Function SettingChange(String id)
@@ -267,6 +271,19 @@ Function SettingChange(String id)
 		UpdatePlayerPerks()
 	ElseIf id == "bEnableCombat:General" || id == "iHealthLimit:General" || id == "iHealthChance:General" || id == "bUnEquipRegular:Areas" || id == "bReEquipRegular:Areas" || id == "iBodyRadsAffected:Areas" || id == "bBodyRadsGhoulish:Areas" || id == "iFaceStimpakHeals:Areas" || id == "iFaceSleepHeals:Areas" || id == "iSkinStimpakHeals:Areas" || id == "iSkinSleepHeals:Areas"
 		UpdateSettings()
+	ElseIf id == "bRetributionBosses:Retribution"
+		UpdateSettings()
+		If !bRetributionBosses
+			ASS_ClosestBoss.StopTracking()
+		EndIf
+	EndIf
+	RegisterEvents(id)
+EndFunction
+
+Function RegisterEvents(String id)
+	If id == "bEnable:General" || id == "bEnableCombat:General"
+		RegisterForRadiationDamageEvent(PlayerRef)
+		RegisterForHitEvent(PlayerRef)
 	EndIf
 EndFunction
 
@@ -329,21 +346,22 @@ Bool Function IsUsingToggleSkipFurniture()
 EndFunction
 
 Event OnAnimationEvent(ObjectReference akSource, string asEventName)
-	If bEnable
-		If bBodyAffectedByActions
-			ASS_Body.MuscularSwingBash(PlayerRef)
-		EndIf
-		If bNoiseSwingBash
-			PlayerRef.CreateDetectionEvent(PlayerRef, 1000000000)
-		EndIf
+	If !bEnable
+		Return
+	EndIf
+	If bBodyAffectedByActions
+		ASS_Body.MuscularSwingBash(PlayerRef)
+	EndIf
+	If bNoiseSwingBash
+		PlayerRef.CreateDetectionEvent(PlayerRef, 1000000000)
 	EndIf
 EndEvent
 
 Event OnSit(ObjectReference akFurniture)
-	Form kBaseObject = akFurniture.GetBaseObject()
 	If !bEnable
 		Return
 	EndIf
+	Form kBaseObject = akFurniture.GetBaseObject()
 	If Assimilation_ToggleFurnitureSkipList.HasForm(kBaseObject)
 		bUsingToggleSkipFurniture = true
 	EndIf
@@ -368,6 +386,9 @@ Event OnGetUp(ObjectReference akFurniture)
 EndEvent
 
 Event OnPlayerSleepStop(bool abInterrupted, ObjectReference akBed)
+	If !bEnable
+		Return
+	EndIf
 	If !abInterrupted
 		If !akBed.HasKeyword(AnimFurnFloorBedAnims)
 			If iFaceSleepHeals > 0
@@ -394,16 +415,17 @@ Event OnItemEquipped(Form akBaseObject, ObjectReference akReference)
 		If iSkinStimpakHeals > 0
 			ASS_Skin.HealDamage(iSkinStimpakHeals)
 		EndIf
+		Return
 	EndIf
-	If Assimilation_HolotapeGameList.HasForm(akBaseObject)
-		If !PlayerRef.HasMagicEffect(AssimilationHolotapeGameEffect)
-			PlayerRef.EquipItem(AssimilationHolotapeGamePotion, false, true)	; +1 Luck reward already included in Potion effect
-		EndIf
+	If Assimilation_HolotapeGameList.HasForm(akBaseObject) && !PlayerRef.HasMagicEffect(AssimilationHolotapeGameEffect)
+		PlayerRef.EquipItem(AssimilationHolotapeGamePotion, false, true)  ; +1 Luck reward already included in Potion effect
+		Return
 	EndIf
 	If !bBodyAffectedByActions || akBaseObject.HasKeyword(AssimilationPotion) || Assimilation_PotionSkipList.Find(akBaseObject) >= 0
 		Return
 	EndIf
 	If ASS_Deps.IsSmokingForm(akBaseObject)
+		ASS_Body.ThinSmoke(PlayerRef)
 	ElseIf akBaseObject.HasKeyword(ObjectTypeNukaCola)
 		ASS_Body.LargeCola(PlayerRef)
 	ElseIf akBaseObject.HasKeyword(ObjectTypeAlcohol)
@@ -416,13 +438,17 @@ Event OnItemEquipped(Form akBaseObject, ObjectReference akReference)
 EndEvent
 
 Event Perk.OnEntryRun(Perk akSender, int auiEntryID, ObjectReference akTarget, Actor akOwner)
-	If bEnable && bBodyAffectedByActions
+	If !bEnable
+		Return
+	EndIf
+	If bBodyAffectedByActions
 		ASS_Body.LargeCannibal(PlayerRef)
 	EndIf
 EndEvent
 
 Event OnLocationChange(Location akOldLoc, Location akNewLoc)
 	ASS_Body.UpdateBodyPerks(PlayerRef)
+	bUsingToggleSkipFurniture = false
 EndEvent
 
 Event OnItemAdded(Form akBaseItem, Int aiItemCount, ObjectReference akItemReference, ObjectReference akSourceContainer)
@@ -446,13 +472,16 @@ Bool Function GhoulishAffected()
 	If PlayerRef.HasPerk(Ghoulish01) || PlayerRef.HasPerk(Ghoulish02) || PlayerRef.HasPerk(Ghoulish03)
 		Return bBodyRadsGhoulish
 	EndIf
-	Return false
+	Return true
 EndFunction
 
 Event OnRadiationDamage(ObjectReference akTarget, bool abIngested)
-	If bEnable && bBodyAffectedByActions && akTarget == PlayerRef
+	If !bEnable
+		Return
+	EndIf
+	If bBodyAffectedByActions && akTarget == PlayerRef
 		Float fDiff = ASS_Hair.Radiation(abIngested)
-		If bBodyAffectedByActions && GhoulishAffected()
+		If GhoulishAffected()
 			If iBodyRadsAffected == 1
 				ASS_Body.ThinRads(PlayerRef, fDiff)
 			ElseIf iBodyRadsAffected == 2
@@ -461,11 +490,14 @@ Event OnRadiationDamage(ObjectReference akTarget, bool abIngested)
 				ASS_Body.LargeRads(PlayerRef, fDiff)
 			EndIf
 		EndIf
-		RegisterForRadiationDamageEvent(PlayerRef)
 	EndIf
+	RegisterForRadiationDamageEvent(PlayerRef)
 EndEvent
 
 Event OnHit(ObjectReference akTarget, ObjectReference akAggressor, Form akSource, Projectile akProjectile, Bool abPowerAttack, Bool abSneakAttack, Bool abBashAttack, Bool abHitBlocked, string apMaterial)
+	If !bEnable || !bEnableCombat
+		Return
+	EndIf
 	Actor kActor = akTarget as Actor
 	Actor kEnemy = akAggressor as Actor
 	If (akSource as Spell) == None
@@ -485,6 +517,9 @@ Event OnHit(ObjectReference akTarget, ObjectReference akAggressor, Form akSource
 EndEvent
 
 Function StartBehavior(Actor akEnemy, String h = "")
+	If !bEnable
+		Return
+	EndIf
 	Int iFaction = ASS_Util.DetermineFaction(akEnemy)
 	String e
 	If akEnemy == None
@@ -493,7 +528,7 @@ Function StartBehavior(Actor akEnemy, String h = "")
 		e = akEnemy.GetDisplayName()
 	EndIf
 	String s = " Enable:" + bEnable + " EnableCombat:" + bEnableCombat + " Enemy:" + akEnemy + " Name:" + e + " Faction:" + ASS_Enum.GetFactionName(iFaction) + "(" + iFaction + ")" + h
-	If bEnable && akEnemy != None && !akEnemy.IsDead() && !PlayerRef.IsDead() && !akEnemy.HasKeyword(AssimilationPartner) && iFaction > 0
+	If akEnemy != None && !akEnemy.IsDead() && !PlayerRef.IsDead() && !akEnemy.HasKeyword(AssimilationPartner) && iFaction > 0
 		If !AssimilationBehaviorQuest.IsRunning()
 			ASS_Util.StopCombat(akEnemy, true)
 			ASS_Util.Debug("ASS_Player.StartBehavior: AFFECT!" + s)
@@ -510,16 +545,31 @@ Function StartBehavior(Actor akEnemy, String h = "")
 EndFunction
 
 Event OnCombatStateChanged(Actor akTarget, Int aeCombatState)
-	If bEnable
-		UpdateCombatSettings()
-		If bBodyAffectedByActions && aeCombatState != 0
-			ASS_Body.ThinCombat(PlayerRef)
+	If !bEnable
+		Return
+	EndIf
+
+	UpdateCombatSettings()
+
+	If bBodyAffectedByActions && aeCombatState != 0
+		ASS_Body.ThinCombat(PlayerRef)
+	EndIf
+
+	ToggleHelmet(aeCombatState)
+
+	If bRetributionBosses
+		If aeCombatState == 1
+			ASS_ClosestBoss.StartTracking()
+		ElseIf aeCombatState == 0
+			ASS_ClosestBoss.StopTracking()
 		EndIf
-		ToggleHelmet(aeCombatState)
 	EndIf
 EndEvent
 
 Function ToggleHelmet(Int aeCombatState)
+	If !bEnable
+		Return
+	EndIf
 	If !ASS_Apparel.SkipHelmetToggle(PlayerRef)
 		If aeCombatState == 0
 			RemoveHelmet()
@@ -566,6 +616,10 @@ Function InitSlots()
 EndFunction
 
 Bool Function OnScissors(Form akBaseItem, ObjectReference akItemReference)
+	If !bEnable
+		Return false
+	EndIf
+
 	Bool b
 
 	Int iAction = ASS_Message.Show(115)
@@ -579,7 +633,7 @@ Bool Function OnScissors(Form akBaseItem, ObjectReference akItemReference)
 		b = ScissorsAction(kPubicSlots, ASS_Enum.EAreaHairPubic)
 	EndIf
 
-	If b && bEnable && ASS_Util.ChancePasses("iScissorsBreak:Areas")
+	If b && ASS_Util.ChancePasses("iScissorsBreak:Areas")
 		NPCHumanLockpickingPickBreak.Play(PlayerRef)
 		If akItemReference != None
 			PlayerRef.RemoveItem(akItemReference, 1, true)
