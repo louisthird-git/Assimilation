@@ -63,3 +63,8 @@ Assimilation prioritizes user choice and platform compliance. By providing:
 
 the mod ensures that both private adult players and public-facing demos are supported without risk of violating content guidelines.
 
+## Game Developer Compliance
+
+See [Bethesda Mature/Adult Content Guidelines](https://help.bethesda.net/#en/answer/55220)
+
+
