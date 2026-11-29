@@ -139,12 +139,12 @@ For a list of versions and summary of changes, see [CHANGELOG.md](./CHANGELOG.md
 For known issues and planned features, see [TODO.md](TODO.md).
 
 <a name="planned-features"></a>
-## 🛠️ Planned Features
+## 💡 Planned Features
 
 For known issues and planned features, see [TODO.md](TODO.md).
 
 <a name="development"></a>
-## 🧩 Development
+## 🛠️ Development
 
 Source code (Papyrus scripts, sound files, texture files, and plugin ESP file) can be found under the [Data](./Data) folder.
 
