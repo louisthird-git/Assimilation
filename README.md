@@ -121,6 +121,13 @@ Releases can be found at the following websites:
 7. [Scripted Face Tints (SFT)](https://www.nexusmods.com/fallout4/mods/76797) \- if you want face changes  
 8. [F4z Ro D'oh](https://www.nexusmods.com/fallout4/mods/39848) \- for better silent dialogue lines
 
+<a name="sexual-content-compliance"></a>
+## 🔞 Sexual Content Compliance
+
+Adult-themed content can be enabled on this mod. Users must be of legal age in their location to access these features.  
+
+For details on how the mod handles sexual content, alternatives for non-explicit play, and compliance measures, see the full [COMPLIANCE.md](COMPLIANCE.md) page.
+
 <a name="changelog"></a>
 ## 🗒️ Changelog
 
@@ -140,13 +147,6 @@ For known issues and planned features, see [TODO.md](TODO.md).
 ## 🧩 Development
 
 Source code (Papyrus scripts, sound files, texture files, and plugin ESP file) can be found under the [Data](./Data) folder.
-
-<a name="sexual-content-compliance"></a>
-## 🔞 Sexual Content Compliance
-
-Adult-themed content can be enabled on this mod. Users must be of legal age in their location to access these features.  
-
-For details on how the mod handles sexual content, alternatives for non-explicit play, and compliance measures, see the full [COMPLIANCE.md](COMPLIANCE.md) page.
 
 <a name="source-code"></a>
 ## Source Code
