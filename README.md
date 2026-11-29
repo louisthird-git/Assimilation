@@ -98,7 +98,7 @@ Releases can be found at the following websites:
 * [LoversLab](https://www.loverslab.com/topic/160109-assimilation/)
 
 <a name="installation"></a>
-## ⚙️ Installation
+## 🛠️ Installation
 
 1. Download the latest archive from [NexusMods](https://www.nexusmods.com/fallout4/mods/71744) or [LoversLab](https://www.loverslab.com/topic/160109-assimilation/).
 2. Review the [**Conflicts**](#conflicts) and [**Requirements**](#requirements) sections above before proceeding.
@@ -149,7 +149,7 @@ For known issues and planned features, see [TODO.md](TODO.md).
 Source code (Papyrus scripts, sound files, texture files, and plugin ESP file) can be found under the [Data](./Data) folder.
 
 <a name="source-code"></a>
-## Source Code
+## 💻 Source Code
 - `/` – Assimilation.esp plugin file
 - `/Scripts` – .pex Papyrus compiled executable files
 - `/Scripts/Source` – .psc Papyrus source scripts
@@ -157,12 +157,12 @@ Source code (Papyrus scripts, sound files, texture files, and plugin ESP file) c
 - `/Textures` – .dds texture files
 
 <a name="packaging"></a>
-## Packaging
+## 📦 Packaging
 
 BA2 packaging (DDS/Default-Compression for Textures; General/No-Compression for Scripts and Sounds) and 7z final archives handled externally via Archive2 and 7-Zip.
 
 <a name="quest-architecture"></a>
-## Quest Architecture
+## ⚙️ Quest Architecture
 ```mermaid
 flowchart TD
     Main["Main"]
