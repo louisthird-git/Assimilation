@@ -1,6 +1,6 @@
 # Assimilation
 
-Documentation for the Fallout 4 mod "Assimilation".
+A Fallout 4 video game mod.
 
 <a name="description"></a>
 ## 🧭 Description
