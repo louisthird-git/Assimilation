@@ -9,7 +9,7 @@ Nate or Nora are great fighters (just ask Strong!) and extremely valuable to fac
 
 This mod consists of several quests that trigger after certain events like your health getting too low, AAF animations, or a hotkey being pressed. There are MCM options to control many mod features (for example, if AAF is enabled).
 
-## Features
+## ✨ Features
 
 If the player health falls below a configurable value, after the player romances a partner of a particular faction, or after using a hotkey, there is a chance that the player's clothes, hair, body, skin, face, and faction may be changed. The chance for a change to happen for each body section and for each faction is configurable through MCM.
 
