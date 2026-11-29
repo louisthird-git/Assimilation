@@ -98,7 +98,7 @@ Releases can be found at the following websites:
 * [LoversLab](https://www.loverslab.com/topic/160109-assimilation/)
 
 <a name="installation"></a>
-## 🛠️ Installation
+## 📥 Installation
 
 1. Download the latest archive from [NexusMods](https://www.nexusmods.com/fallout4/mods/71744) or [LoversLab](https://www.loverslab.com/topic/160109-assimilation/).
 2. Review the [**Conflicts**](#conflicts) and [**Requirements**](#requirements) sections above before proceeding.
