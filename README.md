@@ -11,7 +11,7 @@ This mod consists of several quests that trigger after certain events like your 
 
 ## ✨ Features
 
-If the player health falls below a configurable value, after the player romances a partner of a particular faction, or after using a hotkey, there is a chance that the player's clothes, hair, body, skin, face, and faction may be changed. The chance for a change to happen for each body section and for each faction is configurable through MCM.
+If the player health falls below a configurable value, after an AAF animation, or after using a hotkey, there is a chance that the player's clothes, hair, body, skin, face, and faction may be changed. The chance for a change to happen for each body section and for each faction is configurable through MCM.
 
 - **Clothes** - Your clothes will be changed to something appropriate for that faction. Expect to get a harness for Raiders and a suit for Triggermen. There are differences for male and female characters. There is an option to swap your clothing hats/helmets when combat starts/ends and an option to swap your clothing gas mask when bad weather starts/ends. I could tell you what all the apparel possibilities are, but that would take away the fun and surprise. Currently, base game/DLC apparel is supported plus the following mods:
   - [Harness Wardrobe](https://www.nexusmods.com/fallout4/mods/2227) - Raiders
